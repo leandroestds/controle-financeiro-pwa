@@ -4,8 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1B365D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finanças Estefano" />
   <meta name="description" content="PWA de controle financeiro Família Estefano: Resumo 50/30/20, Lançamentos Diários com competência de fatura, Fluxo Mensal Orçado vs. Realizado e Financiamentos." />
-  <title>Controle Financeiro Familia Estefano — Versão Final</title>
+  <title>Controle Financeiro Família Estefano</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -73,13 +80,10 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6" />
-          </svg>
+          <img src="./icon-192.png" alt="Ícone Controle Financeiro Família Estefano" class="w-8 h-8 rounded-lg object-cover" onerror="this.style.display='none'" />
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Controle Financeiro Residencial</h1>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Controle Financeiro Família Estefano</h1>
           <p class="text-[11px] text-slate-200 truncate">Curitiba • Família • Orçado vs. Realizado</p>
         </div>
       </div>
@@ -139,7 +143,6 @@
 
     <!-- ==================== ABA 1: RESUMO ==================== -->
     <section id="tab-resumo" class="tab-panel space-y-5">
-      <!-- KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Receitas</p>
@@ -168,7 +171,6 @@
         </div>
       </div>
 
-      <!-- Diagnóstico 50/30/20 + Gráfico SVG/Canvas -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
           <div class="flex items-center justify-between gap-2">
@@ -231,9 +233,7 @@
         </div>
       </div>
 
-      <!-- Reservas Separadas + Alertas de Teto por Categoria -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Reservas -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
           <div class="flex items-center justify-between">
             <div>
@@ -242,11 +242,9 @@
             </div>
             <button id="btnAportarReserva" type="button" class="text-xs font-semibold text-[#2C5282] hover:underline">+ Aporte</button>
           </div>
-
           <div class="space-y-3" id="reservasBox"></div>
         </div>
 
-        <!-- Alertas de Teto por Categoria -->
         <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -280,7 +278,6 @@
           </div>
         </div>
 
-        <!-- Filtros -->
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
           <select id="filterTipo" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white">
             <option value="ALL">Todos os tipos</option>
@@ -371,7 +368,6 @@
     <section id="tab-financiamentos" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4" id="loansCards"></div>
 
-      <!-- Simulador Price (PMT) + Amortização Extra -->
       <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -562,125 +558,119 @@
         </label>
       </div>
 
-      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-700 space-y-2">
+      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-700 space-y-1.5">
         <p class="font-bold text-[#1B365D]">Instalação na Tela Inicial (HTTPS obrigatório)</p>
         <p><strong>Android (Chrome):</strong> menu ⋮ → <em>Instalar aplicativo</em> ou <em>Adicionar à tela inicial</em>.</p>
         <p><strong>iPhone (Safari):</strong> <em>Compartilhar</em> → <em>Adicionar à Tela de Início</em>.</p>
-        <p class="text-[11px] text-slate-500">
-          O manifest é injetado via data URI e o Service Worker é registrado via Blob URL quando o navegador permite em contexto HTTPS/localhost. Para cache offline definitivo em produção, publique este <code>index.html</code> em GitHub Pages, Vercel ou Netlify.
-        </p>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
-        <button id="btnResetAll" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
-          Resetar Tudo para Exemplos
+      <div class="flex items-center justify-between pt-1">
+        <button id="btnPrint" type="button" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          Imprimir / PDF
         </button>
-        <a id="downloadSvgIcon" download="icone-financeiro.svg" class="text-xs font-semibold text-[#2C5282] underline">Baixar ícone SVG</a>
+        <button id="btnResetAll" type="button" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">
+          Resetar dados locais
+        </button>
       </div>
     </div>
   </div>
 
   <script>
-    // ==================== CONSTANTES & ESTADO ====================
-    const STORAGE_KEY = 'cfr_pwa_final_v1';
-    const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const STORAGE_KEY = 'familia_estefano_pwa_v1';
+    const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 
-    const CATEGORIES = [
-      // Receitas
-      { id: 'salario_casal', nome: 'Salários / Pró-labore (Casal)', grupo: 'receita', teto: 0 },
-      { id: 'renda_extra', nome: 'Renda Extra / 13º / Bônus', grupo: 'receita', teto: 0 },
-      // Custos Fixos
-      { id: 'fin_residencia', nome: 'Financiamento Residencial (SAC)', grupo: 'fixo', teto: 2800 },
-      { id: 'condominio', nome: 'Condomínio Apê Curitiba', grupo: 'fixo', teto: 780 },
-      { id: 'iptu', nome: 'IPTU / Taxas Municipais', grupo: 'fixo', teto: 240 },
-      { id: 'escola_filhos', nome: 'Escola & Atividades Filhos', grupo: 'fixo', teto: 1850 },
-      { id: 'fin_veiculo_1', nome: 'Financiamento Veículo 1', grupo: 'fixo', teto: 1250 },
-      { id: 'fin_veiculo_2', nome: 'Financiamento Veículo 2 (Opcional)', grupo: 'fixo', teto: 750 },
-      { id: 'saude_plano', nome: 'Plano de Saúde Família', grupo: 'fixo', teto: 950 },
-      { id: 'seguros', nome: 'Seguros (Auto / Residência)', grupo: 'fixo', teto: 320 },
-      // Custos Variáveis
-      { id: 'mercado', nome: 'Supermercado & Feira', grupo: 'variavel', teto: 1800 },
-      { id: 'combustivel', nome: 'Combustível & Estacionamento', grupo: 'variavel', teto: 750 },
-      { id: 'energia_agua_gas', nome: 'Energia, Água e Gás', grupo: 'variavel', teto: 520 },
-      { id: 'farmacia', nome: 'Farmácia & Pediatria', grupo: 'variavel', teto: 320 },
-      { id: 'lazer_familia', nome: 'Lazer & Família', grupo: 'variavel', teto: 850 },
-      // Investimentos
-      { id: 'reserva_emergencia', nome: 'Aporte Reserva Emergência', grupo: 'investimento', teto: 1200 },
-      { id: 'reserva_viagem', nome: 'Aporte Viagem em Família', grupo: 'investimento', teto: 600 },
-    ];
-
-    const rep = v => Array(12).fill(v);
+    const CATEGORIES = {
+      receita: ['Salário / Pró-labore', 'Renda Extra / 13º'],
+      fixo: [
+        'Financiamento Residencial', 'Condomínio', 'IPTU / Seguro Casa',
+        'Financiamento Veículo', 'Seguro Auto / IPVA', 'Plano de Saúde',
+        'Escola / Filhos', 'Internet / Celular', 'Academia / Assinaturas'
+      ],
+      variavel: [
+        'Supermercado', 'Combustível', 'Energia / Água / Gás',
+        'Restaurantes / Lazer', 'Farmácia', 'Filhos (Fraldas/Extras)',
+        'Manutenção Carro/Casa', 'Vestuário / Pessoal'
+      ],
+      investimento: ['Reserva de Emergência', 'Viagem em Família', 'Longo Prazo']
+    };
 
     function createDefaultState() {
+      const budget = {
+        receita: {
+          'Salário / Pró-labore': Array(12).fill(11800),
+          'Renda Extra / 13º': [0,0,0,0,0,900,0,0,0,0,0,4800]
+        },
+        fixo: {
+          'Financiamento Residencial': Array(12).fill(2450),
+          'Condomínio': Array(12).fill(720),
+          'IPTU / Seguro Casa': [210,210,210,210,210,210,210,210,210,210,0,0],
+          'Financiamento Veículo': Array(12).fill(1190),
+          'Seguro Auto / IPVA': Array(12).fill(290),
+          'Plano de Saúde': Array(12).fill(860),
+          'Escola / Filhos': Array(12).fill(980),
+          'Internet / Celular': Array(12).fill(260),
+          'Academia / Assinaturas': Array(12).fill(190)
+        },
+        variavel: {
+          'Supermercado': [1550,1480,1520,1500,1560,1540,1600,1520,1500,1580,1620,1900],
+          'Combustível': [620,580,640,610,630,600,720,620,630,650,640,780],
+          'Energia / Água / Gás': [460,470,450,420,410,400,430,430,440,450,470,510],
+          'Restaurantes / Lazer': [520,480,550,500,520,550,700,520,540,560,600,850],
+          'Farmácia': [220,190,230,200,240,260,220,210,200,210,200,230],
+          'Filhos (Fraldas/Extras)': [350,350,360,350,380,360,370,350,360,380,400,480],
+          'Manutenção Carro/Casa': [180,150,420,180,160,180,220,170,580,200,220,320],
+          'Vestuário / Pessoal': [280,220,320,240,360,280,260,250,270,320,420,650]
+        },
+        investimento: {
+          'Reserva de Emergência': Array(11).fill(850).concat([1500]),
+          'Viagem em Família': Array(11).fill(500).concat([1000]),
+          'Longo Prazo': Array(11).fill(650).concat([1200])
+        }
+      };
+
       return {
-        activeMonth: 11, // Dez/2026 para bater com exemplos iniciais
-        mode: 'orcado', // 'orcado' | 'realizado'
+        activeMonth: 0,
+        mode: 'orcado',
+        budget,
         reservas: {
-          emergencia: { atual: 34500, meta: 54000 },
-          viagem: { atual: 7800, meta: 15000 },
+          emergencia: { atual: 34500, meta: 65000 },
+          viagem: { atual: 6800, meta: 18000 }
         },
-        fluxo: {
-          salario_casal: rep(13800),
-          renda_extra: [0, 0, 0, 0, 0, 0, 1800, 0, 0, 0, 3200, 6800],
-          fin_residencia: rep(2680),
-          condominio: rep(720),
-          iptu: rep(210),
-          escola_filhos: rep(1750),
-          fin_veiculo_1: rep(1190),
-          fin_veiculo_2: rep(0),
-          saude_plano: rep(890),
-          seguros: rep(290),
-          mercado: rep(1680),
-          combustivel: rep(640),
-          energia_agua_gas: rep(460),
-          farmacia: rep(240),
-          lazer_familia: rep(780),
-          reserva_emergencia: rep(1100),
-          reserva_viagem: rep(550),
-        },
-        financiamentos: [
+        loans: [
           {
-            id: 'residencia',
+            id: 'imovel',
             nome: 'Financiamento Residencial',
-            sistema: 'SAC',
-            parcela: 2680,
-            saldoDevedor: 285000,
-            prazoRestante: 216,
-            taxaAnual: 9.6,
+            banco: 'Caixa (SAC)',
+            saldo: 285000,
+            original: 320000,
+            parcela: 2450,
+            restantes: 216,
+            taxa: 9.6
           },
           {
-            id: 'veiculo1',
-            nome: 'Financiamento Veículo 1',
-            sistema: 'Price',
+            id: 'veiculo',
+            nome: 'Financiamento Veículo',
+            banco: 'Banco / CDC',
+            saldo: 34200,
+            original: 48000,
             parcela: 1190,
-            saldoDevedor: 39800,
-            prazoRestante: 36,
-            taxaAnual: 14.2,
-          },
-          {
-            id: 'veiculo2',
-            nome: 'Veículo 2 / Extra (Opcional)',
-            sistema: 'Quitado / Sem Contrato',
-            parcela: 0,
-            saldoDevedor: 0,
-            prazoRestante: 0,
-            taxaAnual: 0,
-          },
+            restantes: 34,
+            taxa: 16.5
+          }
         ],
-        lancamentos: [
-          { id: 101, data: '2026-12-03', competencia: 11, tipo: 'receita', categoria: 'salario_casal', pagamento: 'PIX', descricao: 'Folha salarial família', valor: 13800 },
-          { id: 102, data: '2026-12-05', competencia: 11, tipo: 'fixo', categoria: 'fin_residencia', pagamento: 'Boleto', descricao: 'Parcela apartamento SAC', valor: 2680 },
-          { id: 103, data: '2026-12-08', competencia: 11, tipo: 'fixo', categoria: 'condominio', pagamento: 'Boleto', descricao: 'Condomínio Curitiba', valor: 720 },
-          { id: 104, data: '2026-12-10', competencia: 11, tipo: 'fixo', categoria: 'escola_filhos', pagamento: 'Boleto', descricao: 'Mensalidade escolar + natação', valor: 1750 },
-          { id: 105, data: '2026-11-28', competencia: 11, tipo: 'variavel', categoria: 'mercado', pagamento: 'Crédito', descricao: 'Compra mercado (fatura Dez)', valor: 1590 },
-          { id: 106, data: '2026-12-14', competencia: 11, tipo: 'variavel', categoria: 'combustivel', pagamento: 'PIX', descricao: 'Abastecimento gasolina', valor: 540 },
-          { id: 107, data: '2026-12-19', competencia: 11, tipo: 'variavel', categoria: 'lazer_familia', pagamento: 'Crédito', descricao: 'Parque + jantar em família', valor: 620 },
-          { id: 108, data: '2026-12-20', competencia: 11, tipo: 'investimento', categoria: 'reserva_emergencia', pagamento: 'PIX', descricao: 'Aporte Tesouro Selic', valor: 1100 },
-        ],
+        transactions: [
+          { id: 't1', date: '2026-01-05', month: 0, type: 'receita', category: 'Salário / Pró-labore', desc: 'Salário mensal', payment: 'PIX', amount: 11800 },
+          { id: 't2', date: '2026-01-05', month: 0, type: 'fixo', category: 'Financiamento Residencial', desc: 'Parcela imóvel', payment: 'Boleto', amount: 2450 },
+          { id: 't3', date: '2026-01-08', month: 0, type: 'fixo', category: 'Condomínio', desc: 'Condomínio Curitiba', payment: 'PIX', amount: 720 },
+          { id: 't4', date: '2026-01-10', month: 0, type: 'variavel', category: 'Supermercado', desc: 'Compras da semana', payment: 'Crédito', amount: 465.50 },
+          { id: 't5', date: '2026-01-12', month: 0, type: 'variavel', category: 'Combustível', desc: 'Abastecimento posto', payment: 'Débito', amount: 240.00 },
+          { id: 't6', date: '2026-01-15', month: 0, type: 'investimento', category: 'Reserva de Emergência', desc: 'Aporte CDB liquidez', payment: 'PIX', amount: 850.00 }
+        ]
       };
     }
 
     let state = loadState();
+    let currentTab = 'resumo';
 
     function loadState() {
       try {
@@ -688,640 +678,640 @@
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         return { ...createDefaultState(), ...parsed };
-      } catch (e) {
-        console.error('Erro ao ler localStorage:', e);
+      } catch {
         return createDefaultState();
       }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Erro ao salvar localStorage:', e);
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function formatBRL(v) {
-      return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function fmtBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function showToast(msg) {
-      const el = document.getElementById('toast');
+      const toast = document.getElementById('toast');
       document.getElementById('toastText').textContent = msg;
-      el.classList.remove('hidden');
+      toast.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
     }
 
-    // ==================== CONCILIAÇÃO (ORÇADO vs. REALIZADO) ====================
-    function getRealizadoMap(monthIdx) {
-      const map = {};
-      state.lancamentos.forEach(l => {
-        if (Number(l.competencia) === monthIdx) {
-          map[l.categoria] = (map[l.categoria] || 0) + (Number(l.valor) || 0);
-        }
+    function getActualByTypeMonth(type, monthIdx) {
+      return state.transactions
+        .filter(t => t.type === type && t.month === monthIdx)
+        .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+    }
+
+    function getActualByCatMonth(type, category, monthIdx) {
+      return state.transactions
+        .filter(t => t.type === type && t.category === category && t.month === monthIdx)
+        .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+    }
+
+    function getBudgetByTypeMonth(type, monthIdx) {
+      const group = state.budget[type] || {};
+      return Object.values(group).reduce((acc, arr) => acc + Number(arr[monthIdx] || 0), 0);
+    }
+
+    function getMonthTotals(monthIdx, mode = state.mode) {
+      const types = ['receita', 'fixo', 'variavel', 'investimento'];
+      const res = {};
+      types.forEach(tp => {
+        const orc = getBudgetByTypeMonth(tp, monthIdx);
+        const real = getActualByTypeMonth(tp, monthIdx);
+        res[tp] = mode === 'realizado' ? (real > 0 ? real : 0) : orc;
+        res[tp + '_orc'] = orc;
+        res[tp + '_real'] = real;
       });
-      return map;
+      res.saidas = res.fixo + res.variavel + res.investimento;
+      res.saldo = res.receita - res.saidas;
+      return res;
     }
 
-    function getCategoryValue(catId, monthIdx, mode = state.mode) {
-      if (mode === 'realizado') {
-        const map = getRealizadoMap(monthIdx);
-        return Number(map[catId] || 0);
-      }
-      return Number(state.fluxo[catId]?.[monthIdx] || 0);
+    function setActiveTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tabName));
+      document.querySelectorAll('#desktopTabs .tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-emerald-400', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-200', !active);
+      });
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-[#1B365D]', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+      if (tabName === 'resumo') drawChart();
     }
 
-    function sumGroup(group, monthIdx, mode = state.mode) {
-      return CATEGORIES.filter(c => c.grupo === group).reduce((acc, c) => acc + getCategoryValue(c.id, monthIdx, mode), 0);
-    }
-
-    function getMonthMetrics(monthIdx, mode = state.mode) {
-      const receitas = sumGroup('receita', monthIdx, mode);
-      const fixos = sumGroup('fixo', monthIdx, mode);
-      const variaveis = sumGroup('variavel', monthIdx, mode);
-      const investimentos = sumGroup('investimento', monthIdx, mode);
-      const saldo = receitas - (fixos + variaveis + investimentos);
-      return { receitas, fixos, variaveis, investimentos, saldo };
-    }
-
-    // ==================== RENDERIZAÇÃO ====================
-    function renderAll() {
-      renderMonthSelect();
-      renderModeButtons();
-      renderResumo();
-      renderLancamentos();
-      renderFluxo();
-      renderFinanciamentos();
-      updateSimulador();
+    function setMode(mode) {
+      state.mode = mode;
       saveState();
-    }
-
-    function renderMonthSelect() {
-      const sel = document.getElementById('activeMonthSelect');
-      sel.innerHTML = MONTHS.map((m, i) => `<option value="${i}" ${i === state.activeMonth ? 'selected' : ''}>${m}/2026</option>`).join('');
-    }
-
-    function renderModeButtons() {
-      const isOrc = state.mode === 'orcado';
-      document.getElementById('modeOrcado').className = `mode-btn px-2.5 py-1.5 rounded-lg transition ${isOrc ? 'font-semibold bg-white text-[#1B365D]' : 'font-medium text-white/85'}`;
-      document.getElementById('modeRealizado').className = `mode-btn px-2.5 py-1.5 rounded-lg transition ${!isOrc ? 'font-semibold bg-white text-[#1B365D]' : 'font-medium text-white/85'}`;
-
-      document.getElementById('modeOrcadoMobile').className = `mode-btn px-3 py-1.5 rounded-lg transition ${isOrc ? 'font-semibold bg-[#1B365D] text-white' : 'font-medium text-slate-600'}`;
-      document.getElementById('modeRealizadoMobile').className = `mode-btn px-3 py-1.5 rounded-lg transition ${!isOrc ? 'font-semibold bg-[#1B365D] text-white' : 'font-medium text-slate-600'}`;
-
-      document.getElementById('diagModeLabel').textContent = isOrc ? 'Orçado' : 'Realizado';
+      const isOrc = mode === 'orcado';
+      ['modeOrcado', 'modeOrcadoMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = isOrc
+          ? 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-white sm:bg-white text-[#1B365D] transition'
+          : 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg font-medium text-white/90 sm:text-slate-600 transition';
+      });
+      ['modeRealizado', 'modeRealizadoMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = !isOrc
+          ? 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-white sm:bg-[#1B365D] text-[#1B365D] sm:text-white transition'
+          : 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg font-medium text-white/90 sm:text-slate-600 transition';
+      });
+      renderAll();
     }
 
     function renderResumo() {
       const m = state.activeMonth;
-      const { receitas, fixos, variaveis, investimentos, saldo } = getMonthMetrics(m);
-      const pct = v => receitas > 0 ? ((v / receitas) * 100).toFixed(1) : '0.0';
+      const t = getMonthTotals(m, state.mode);
+      const rec = t.receita || 1;
 
-      document.getElementById('kpiReceitas').textContent = formatBRL(receitas);
-      document.getElementById('kpiReceitasSub').textContent = `${MONTHS[m]}/2026 (${state.mode})`;
-      document.getElementById('kpiFixos').textContent = formatBRL(fixos);
-      document.getElementById('kpiFixosPct').textContent = `${pct(fixos)}% da receita`;
-      document.getElementById('kpiVariaveis').textContent = formatBRL(variaveis);
-      document.getElementById('kpiVariaveisPct').textContent = `${pct(variaveis)}% da receita`;
-      document.getElementById('kpiInvestimentos').textContent = formatBRL(investimentos);
-      document.getElementById('kpiInvestimentosPct').textContent = `${pct(investimentos)}% da receita`;
+      document.getElementById('kpiReceitas').textContent = fmtBRL(t.receita);
+      document.getElementById('kpiFixos').textContent = fmtBRL(t.fixo);
+      document.getElementById('kpiVariaveis').textContent = fmtBRL(t.variavel);
+      document.getElementById('kpiInvestimentos').textContent = fmtBRL(t.investimento);
+      document.getElementById('kpiSaldo').textContent = fmtBRL(t.saldo);
 
-      document.getElementById('kpiSaldo').textContent = formatBRL(saldo);
-      document.getElementById('kpiSaldoStatus').textContent = saldo >= 0 ? 'Superávit no mês' : 'Déficit no mês';
+      document.getElementById('kpiFixosPct').textContent = `${((t.fixo / rec) * 100).toFixed(1)}% da receita`;
+      document.getElementById('kpiVariaveisPct').textContent = `${((t.variavel / rec) * 100).toFixed(1)}% da receita`;
+      document.getElementById('kpiInvestimentosPct').textContent = `${((t.investimento / rec) * 100).toFixed(1)}% da receita`;
+      document.getElementById('kpiSaldoStatus').textContent = t.saldo >= 0 ? 'Superávit mensal' : 'Déficit — revisar gastos';
 
-      // 50/30/20
-      const p50 = receitas > 0 ? (fixos / receitas) * 100 : 0;
-      const p30 = receitas > 0 ? (variaveis / receitas) * 100 : 0;
-      const p20 = receitas > 0 ? (investimentos / receitas) * 100 : 0;
+      const p50 = (t.fixo / rec) * 100;
+      const p30 = (t.variavel / rec) * 100;
+      const p20 = ((t.investimento + Math.max(0, t.saldo)) / rec) * 100;
 
+      document.getElementById('diagModeLabel').textContent = state.mode === 'realizado' ? 'Realizado' : 'Orçado';
       document.getElementById('bar50Label').textContent = `${p50.toFixed(1)}%`;
       document.getElementById('bar30Label').textContent = `${p30.toFixed(1)}%`;
       document.getElementById('bar20Label').textContent = `${p20.toFixed(1)}%`;
+
       document.getElementById('bar50Fill').style.width = `${Math.min(100, p50)}%`;
       document.getElementById('bar30Fill').style.width = `${Math.min(100, p30)}%`;
       document.getElementById('bar20Fill').style.width = `${Math.min(100, p20)}%`;
 
       const badge = document.getElementById('diagBadge');
       const diagText = document.getElementById('diagText');
-      if (p50 <= 56 && p30 <= 35 && p20 >= 12) {
-        badge.textContent = 'Saudável';
-        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
-        diagText.textContent = 'Estrutura familiar equilibrada com aportes consistentes em emergência e viagem.';
-      } else if (p50 > 60) {
-        badge.textContent = 'Fixos Altos';
-        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
-        diagText.textContent = 'Custos fixos (financiamento, condomínio, escola) pressionam o orçamento. Avalie amortização extra.';
+      if (p50 <= 55 && p30 <= 35 && p20 >= 15) {
+        badge.textContent = 'Equilibrado';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+        diagText.textContent = 'Distribuição saudável para a família. Mantenha os aportes automáticos e revise contratos anuais.';
       } else {
         badge.textContent = 'Atenção';
-        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
-        diagText.textContent = 'Monitore os tetos de mercado, combustível e lazer para manter o superávit.';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
+        diagText.textContent = 'Há pressão em custos fixos ou variáveis em relação à meta 50/30/20. Use o Fluxo para ajustar tetos.';
       }
 
-      drawChartCanvas();
-      renderReservas();
-      renderTetos(m);
+      // Reservas
+      const resBox = document.getElementById('reservasBox');
+      const items = [
+        { key: 'emergencia', label: 'Reserva de Emergência', data: state.reservas.emergencia, color: 'bg-[#1B365D]' },
+        { key: 'viagem', label: 'Viagem em Família', data: state.reservas.viagem, color: 'bg-emerald-500' }
+      ];
+      resBox.innerHTML = items.map(it => {
+        const pct = Math.min(100, (it.data.atual / (it.data.meta || 1)) * 100);
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-800">${it.label}</span>
+              <span class="text-[#1B365D] tabular-nums">${pct.toFixed(0)}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${it.color} rounded-full" style="width:${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
+              <span>Atual: ${fmtBRL(it.data.atual)}</span>
+              <span>Meta: ${fmtBRL(it.data.meta)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Alertas de Teto
+      const tetos = [];
+      ['fixo', 'variavel'].forEach(type => {
+        Object.entries(state.budget[type] || {}).forEach(([cat, arr]) => {
+          const teto = Number(arr[m] || 0);
+          const real = getActualByCatMonth(type, cat, m);
+          if (teto > 0 || real > 0) {
+            const pct = teto > 0 ? (real / teto) * 100 : 100;
+            tetos.push({ type, cat, teto, real, pct });
+          }
+        });
+      });
+      tetos.sort((a, b) => b.pct - a.pct);
+      const alerts = tetos.filter(x => x.pct >= 85);
+      document.getElementById('alertCountBadge').textContent = `${alerts.length} alerta${alerts.length === 1 ? '' : 's'}`;
+      document.getElementById('alertCountBadge').className = alerts.length
+        ? 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700'
+        : 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+
+      document.getElementById('tetosList').innerHTML = tetos.slice(0, 8).map(x => {
+        const over = x.pct > 100;
+        const warn = x.pct >= 85 && !over;
+        const barColor = over ? 'bg-rose-500' : warn ? 'bg-amber-500' : 'bg-emerald-500';
+        return `
+          <div class="p-3 rounded-xl border ${over ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200/80 bg-white'} space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="truncate text-slate-800">${x.cat}</span>
+              <span class="tabular-nums ${over ? 'text-rose-700' : warn ? 'text-amber-700' : 'text-slate-600'}">${x.pct.toFixed(0)}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width:${Math.min(100, x.pct)}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
+              <span>Real: ${fmtBRL(x.real)}</span>
+              <span>Teto: ${fmtBRL(x.teto)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      drawChart();
     }
 
-    function drawChartCanvas() {
+    function drawChart() {
       const canvas = document.getElementById('chartCanvas');
-      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
-      const w = Math.max(300, rect.width);
-      const h = Math.max(220, rect.height);
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, w, h);
 
-      const recData = MONTHS.map((_, i) => sumGroup('receita', i));
-      const saiData = MONTHS.map((_, i) => sumGroup('fixo', i) + sumGroup('variavel', i) + sumGroup('investimento', i));
-      const maxVal = Math.max(1000, ...recData, ...saiData);
+      const dataRec = MONTHS.map((_, i) => getMonthTotals(i, state.mode).receita);
+      const dataOut = MONTHS.map((_, i) => getMonthTotals(i, state.mode).saidas);
+      const maxVal = Math.max(1000, ...dataRec, ...dataOut) * 1.12;
 
-      const pad = { top: 16, right: 10, bottom: 28, left: 46 };
-      const plotW = w - pad.left - pad.right;
-      const plotH = h - pad.top - pad.bottom;
-      const groupW = plotW / 12;
-      const barW = Math.max(5, groupW * 0.32);
+      const pad = { top: 14, right: 12, bottom: 28, left: 48 };
+      const w = rect.width - pad.left - pad.right;
+      const h = rect.height - pad.top - pad.bottom;
 
-      // Grid horizontal
+      ctx.clearRect(0, 0, rect.width, rect.height);
       ctx.strokeStyle = '#E2E8F0';
       ctx.lineWidth = 1;
       ctx.fillStyle = '#64748B';
       ctx.font = '10px Inter, sans-serif';
+
       for (let g = 0; g <= 4; g++) {
-        const y = pad.top + plotH - (plotH * g) / 4;
+        const y = pad.top + h - (g / 4) * h;
         ctx.beginPath();
         ctx.moveTo(pad.left, y);
-        ctx.lineTo(w - pad.right, y);
+        ctx.lineTo(pad.left + w, y);
         ctx.stroke();
         const val = (maxVal * g) / 4;
-        ctx.fillText(`${Math.round(val / 1000)}k`, 6, y + 3);
+        ctx.fillText(`${Math.round(val / 1000)}k`, 8, y + 3);
       }
 
-      // Barras
-      MONTHS.forEach((mLabel, i) => {
-        const xBase = pad.left + i * groupW + groupW * 0.16;
-        const hRec = (recData[i] / maxVal) * plotH;
-        const hSai = (saiData[i] / maxVal) * plotH;
+      const slot = w / 12;
+      const barW = Math.max(5, slot * 0.30);
 
-        ctx.fillStyle = i === state.activeMonth ? '#059669' : '#34D399';
-        ctx.fillRect(xBase, pad.top + plotH - hRec, barW, hRec);
+      for (let i = 0; i < 12; i++) {
+        const x0 = pad.left + i * slot + slot * 0.16;
+        const hRec = (dataRec[i] / maxVal) * h;
+        const hOut = (dataOut[i] / maxVal) * h;
 
-        ctx.fillStyle = i === state.activeMonth ? '#0F2342' : '#1B365D';
-        ctx.fillRect(xBase + barW + 3, pad.top + plotH - hSai, barW, hSai);
+        ctx.fillStyle = '#10B981';
+        ctx.fillRect(x0, pad.top + h - hRec, barW, hRec);
+
+        ctx.fillStyle = '#1B365D';
+        ctx.fillRect(x0 + barW + 3, pad.top + h - hOut, barW, hOut);
 
         ctx.fillStyle = i === state.activeMonth ? '#0F2342' : '#64748B';
         ctx.font = i === state.activeMonth ? 'bold 10px Inter, sans-serif' : '10px Inter, sans-serif';
-        ctx.fillText(mLabel, xBase - 2, h - 9);
-      });
-    }
-
-    function renderReservas() {
-      const items = [
-        { key: 'emergencia', label: 'Reserva de Emergência', cor: 'bg-emerald-500' },
-        { key: 'viagem', label: 'Viagem em Família', cor: 'bg-sky-500' },
-      ];
-      document.getElementById('reservasBox').innerHTML = items.map(it => {
-        const r = state.reservas[it.key];
-        const p = r.meta > 0 ? Math.min(100, (r.atual / r.meta) * 100) : 0;
-        return `
-          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 space-y-2">
-            <div class="flex justify-between text-xs font-semibold">
-              <span class="text-slate-800">${it.label}</span>
-              <span class="text-[#1B365D] tabular-nums">${p.toFixed(0)}%</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-              <div class="h-full ${it.cor} rounded-full" style="width:${p}%"></div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
-              <span>Atual: <strong>${formatBRL(r.atual)}</strong></span>
-              <span>Meta: ${formatBRL(r.meta)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderTetos(monthIdx) {
-      const realMap = getRealizadoMap(monthIdx);
-      const cats = CATEGORIES.filter(c => c.teto > 0 && c.grupo !== 'investimento');
-      let alerts = 0;
-
-      const html = cats.map(c => {
-        const real = Number(realMap[c.id] || 0);
-        const pct = (real / c.teto) * 100;
-        const over = real > c.teto;
-        if (over) alerts++;
-        const barColor = over ? 'bg-rose-500' : pct >= 85 ? 'bg-amber-500' : 'bg-[#1B365D]';
-        return `
-          <div class="rounded-xl border ${over ? 'border-rose-200 bg-rose-50/50' : 'border-slate-200/80 bg-slate-50/60'} p-3 space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span class="text-slate-800 truncate pr-2">${c.nome}</span>
-              <span class="${over ? 'text-rose-700' : 'text-slate-600'} tabular-nums">${pct.toFixed(0)}%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-              <div class="h-full ${barColor} rounded-full" style="width:${Math.min(100, pct)}%"></div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
-              <span>Real: ${formatBRL(real)}</span>
-              <span>Teto: ${formatBRL(c.teto)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('tetosList').innerHTML = html;
-      const badge = document.getElementById('alertCountBadge');
-      badge.textContent = `${alerts} ${alerts === 1 ? 'alerta' : 'alertas'}`;
-      badge.className = alerts > 0
-        ? 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700'
-        : 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+        ctx.textAlign = 'center';
+        ctx.fillText(MONTHS[i], pad.left + i * slot + slot / 2, rect.height - 10);
+      }
     }
 
     function renderLancamentos() {
-      const selCat = document.getElementById('filterCategoria');
-      const prev = selCat.value;
-      selCat.innerHTML = '<option value="ALL">Todas as categorias</option>' +
-        CATEGORIES.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
-      selCat.value = CATEGORIES.some(c => c.id === prev) ? prev : 'ALL';
-
+      const m = state.activeMonth;
       const tipo = document.getElementById('filterTipo').value;
-      const cat = selCat.value;
-      const busca = (document.getElementById('filterBusca').value || '').trim().toLowerCase();
+      const cat = document.getElementById('filterCategoria').value;
+      const busca = document.getElementById('filterBusca').value.trim().toLowerCase();
 
-      const lista = state.lancamentos.filter(l => {
-        if (Number(l.competencia) !== state.activeMonth) return false;
-        if (tipo !== 'ALL' && l.tipo !== tipo) return false;
-        if (cat !== 'ALL' && l.categoria !== cat) return false;
-        if (busca && !l.descricao.toLowerCase().includes(busca)) return false;
+      const rows = state.transactions.filter(t => {
+        if (t.month !== m) return false;
+        if (tipo !== 'ALL' && t.type !== tipo) return false;
+        if (cat !== 'ALL' && t.category !== cat) return false;
+        if (busca && !t.desc.toLowerCase().includes(busca)) return false;
         return true;
       });
 
-      const total = lista.reduce((s, l) => s + (Number(l.valor) || 0), 0);
-      document.getElementById('lancamentosTotal').textContent = formatBRL(total);
+      const total = rows.reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      document.getElementById('lancamentosTotal').textContent = fmtBRL(total);
 
       const tbody = document.getElementById('lancamentosBody');
-      if (!lista.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Nenhum lançamento para ${MONTHS[state.activeMonth]}/2026.</td></tr>`;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Nenhum lançamento em ${MONTHS[m]} com os filtros atuais.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = lista.map(l => {
-        const cNome = CATEGORIES.find(c => c.id === l.categoria)?.nome || l.categoria;
-        const cor = l.tipo === 'receita' ? 'text-emerald-700' : l.tipo === 'investimento' ? 'text-sky-700' : 'text-slate-900';
+      tbody.innerHTML = rows.map(t => {
+        const isRec = t.type === 'receita';
         return `
           <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2.5 text-slate-600">${(l.data || '').split('-').reverse().join('/')}</td>
-            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#1B365D] text-xs font-medium">${MONTHS[l.competencia]}/26</span></td>
-            <td class="px-3 py-2.5 font-medium text-slate-800">${l.descricao}</td>
-            <td class="px-3 py-2.5 text-slate-600">${cNome}</td>
-            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs">${l.pagamento}</span></td>
-            <td class="px-3 py-2.5 text-right font-semibold ${cor}">${formatBRL(l.valor)}</td>
+            <td class="px-3 py-2.5 text-slate-600">${t.date}</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">${MONTHS[t.month]}</span></td>
+            <td class="px-3 py-2.5 font-medium text-slate-800">${t.desc}</td>
+            <td class="px-3 py-2.5 text-slate-600">${t.category}</td>
+            <td class="px-3 py-2.5 text-slate-500">${t.payment}</td>
+            <td class="px-3 py-2.5 text-right font-semibold ${isRec ? 'text-emerald-700' : 'text-slate-900'}">${isRec ? '+' : ''}${fmtBRL(t.amount)}</td>
             <td class="px-3 py-2.5 text-center">
-              <button type="button" onclick="removerLancamento(${l.id})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold">Excluir</button>
+              <button type="button" onclick="deleteTransaction('${t.id}')" class="text-rose-600 hover:underline text-xs font-semibold">Excluir</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    window.removerLancamento = function (id) {
-      state.lancamentos = state.lancamentos.filter(l => l.id !== id);
+    function deleteTransaction(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
       renderAll();
-      showToast('Lançamento removido e conciliado.');
-    };
+      showToast('Lançamento removido.');
+    }
 
     function renderFluxo() {
+      const m = state.activeMonth;
       const tbody = document.getElementById('fluxoBody');
-      const realMapMes = getRealizadoMap(state.activeMonth);
-      const groups = [
-        { key: 'receita', label: 'RECEITAS', cls: 'bg-emerald-50 text-emerald-900' },
-        { key: 'fixo', label: 'CUSTOS FIXOS (MORADIA, ESCOLA, VEÍCULOS, SAÚDE)', cls: 'bg-slate-100 text-[#1B365D]' },
-        { key: 'variavel', label: 'CUSTOS VARIÁVEIS (MERCADO, COMBUSTÍVEL, CONTAS, LAZER)', cls: 'bg-amber-50 text-amber-900' },
-        { key: 'investimento', label: 'RESERVAS E INVESTIMENTOS', cls: 'bg-sky-50 text-sky-900' },
+      const sections = [
+        { key: 'receita', label: '1. RECEITAS' },
+        { key: 'fixo', label: '2. CUSTOS FIXOS' },
+        { key: 'variavel', label: '3. CUSTOS VARIÁVEIS' },
+        { key: 'investimento', label: '4. INVESTIMENTOS E RESERVAS' }
       ];
 
       let html = '';
-      groups.forEach(g => {
-        html += `<tr class="${g.cls} font-bold text-xs"><td colspan="16" class="px-3 py-2 sticky left-0">${g.label}</td></tr>`;
-        CATEGORIES.filter(c => c.grupo === g.key).forEach(cat => {
-          const vals = state.fluxo[cat.id] || rep(0);
-          const total = vals.reduce((a, b) => a + (Number(b) || 0), 0);
-          const orcMes = Number(vals[state.activeMonth]) || 0;
-          const realMes = Number(realMapMes[cat.id] || 0);
-          const desvio = realMes - orcMes;
+      sections.forEach(sec => {
+        html += `<tr class="bg-slate-100/90"><td colspan="16" class="px-3 py-2 text-xs font-bold text-[#1B365D] sticky left-0 bg-slate-100">${sec.label}</td></tr>`;
+        const cats = state.budget[sec.key] || {};
+        Object.entries(cats).forEach(([cat, arr]) => {
+          const totalAno = arr.reduce((a, b) => a + Number(b || 0), 0);
+          const media = totalAno / 12;
+          const realMes = getActualByCatMonth(sec.key, cat, m);
+          const desvio = realMes - Number(arr[m] || 0);
 
-          html += `<tr class="hover:bg-slate-50/80">
-            <td class="px-3 py-1.5 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">${cat.nome}</td>`;
-          for (let m = 0; m < 12; m++) {
-            const hl = m === state.activeMonth ? 'bg-blue-50/70' : '';
-            html += `<td class="px-1 py-1 ${hl}">
-              <input type="number" step="10" value="${Number(vals[m]) || 0}" data-cat="${cat.id}" data-m="${m}"
-                class="fluxo-input w-20 text-right rounded-lg border border-transparent hover:border-slate-300 focus:border-[#2C5282] focus:bg-white bg-transparent px-1.5 py-1 text-xs tabular-nums focus:outline-none" />
+          html += `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-medium text-slate-800 sticky left-0 bg-white border-r border-slate-100">${cat}</td>`;
+          arr.forEach((val, idx) => {
+            const hl = idx === m ? 'bg-sky-50/70 font-semibold' : '';
+            html += `<td class="px-1 py-1.5 text-right ${hl}">
+              <input type="number" step="10" value="${Number(val || 0)}"
+                onchange="updateBudget('${sec.key}','${cat.replace(/'/g,"\\'")}',${idx},this.value)"
+                class="w-20 text-right rounded-md border border-transparent hover:border-slate-300 focus:border-[#2C5282] focus:bg-white bg-transparent px-1.5 py-1 text-xs tabular-nums" />
             </td>`;
-          }
-          const desvioCls = desvio === 0 ? 'text-slate-500' : (g.key === 'receita' ? (desvio > 0 ? 'text-emerald-700' : 'text-rose-700') : (desvio > 0 ? 'text-rose-700' : 'text-emerald-700'));
-          html += `<td class="px-3 py-1.5 text-right font-semibold text-slate-800 bg-slate-50/70">${formatBRL(total)}</td>
-            <td class="px-3 py-1.5 text-right text-slate-600 bg-slate-50/70">${formatBRL(total / 12)}</td>
-            <td class="px-3 py-1.5 text-right font-semibold ${desvioCls} bg-slate-50/70">${desvio >= 0 ? '+' : ''}${formatBRL(desvio)}</td>
+          });
+          html += `
+            <td class="px-3 py-2 text-right font-semibold text-slate-800 bg-slate-50/60">${fmtBRL(totalAno)}</td>
+            <td class="px-3 py-2 text-right text-slate-600">${fmtBRL(media)}</td>
+            <td class="px-3 py-2 text-right font-semibold ${desvio > 0 && sec.key !== 'receita' ? 'text-rose-600' : 'text-emerald-700'}">${desvio >= 0 ? '+' : ''}${fmtBRL(desvio)}</td>
           </tr>`;
         });
       });
 
-      const saldos = MONTHS.map((_, m) => getMonthMetrics(m, 'orcado').saldo);
-      const saldoAno = saldos.reduce((a, b) => a + b, 0);
-      html += `<tr class="bg-[#1B365D] text-white font-bold">
-        <td class="px-3 py-2.5 sticky left-0 bg-[#1B365D]">SALDO ORÇADO</td>`;
-      saldos.forEach(s => {
-        html += `<td class="px-2 py-2.5 text-right text-xs ${s >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${Math.round(s).toLocaleString('pt-BR')}</td>`;
-      });
-      html += `<td class="px-3 py-2.5 text-right bg-[#0F2342]">${formatBRL(saldoAno)}</td>
-        <td class="px-3 py-2.5 text-right bg-[#0F2342]">${formatBRL(saldoAno / 12)}</td>
-        <td class="px-3 py-2.5 text-right bg-[#0F2342]">—</td>
+      const saldoRow = MONTHS.map((_, idx) => getMonthTotals(idx, 'orcado').saldo);
+      const saldoAno = saldoRow.reduce((a, b) => a + b, 0);
+      html += `<tr class="bg-[#0F2342] text-white font-bold">
+        <td class="px-3 py-2.5 sticky left-0 bg-[#0F2342]">SALDO ORÇADO MENSAL</td>
+        ${saldoRow.map(v => `<td class="px-2 py-2.5 text-right ${v < 0 ? 'text-rose-300' : 'text-emerald-300'}">${fmtBRL(v)}</td>`).join('')}
+        <td class="px-3 py-2.5 text-right text-emerald-300">${fmtBRL(saldoAno)}</td>
+        <td class="px-3 py-2.5 text-right">${fmtBRL(saldoAno / 12)}</td>
+        <td class="px-3 py-2.5 text-right">—</td>
       </tr>`;
 
       tbody.innerHTML = html;
-      tbody.querySelectorAll('.fluxo-input').forEach(inp => {
-        inp.addEventListener('change', e => {
-          const cat = e.target.dataset.cat;
-          const m = Number(e.target.dataset.m);
-          state.fluxo[cat][m] = Math.max(0, Number(e.target.value) || 0);
-          renderResumo();
-          renderFluxo();
-          saveState();
-        });
-      });
+    }
+
+    function updateBudget(type, cat, monthIdx, val) {
+      state.budget[type][cat][monthIdx] = Math.max(0, Number(val || 0));
+      saveState();
+      renderResumo();
+      renderFluxo();
     }
 
     function renderFinanciamentos() {
-      const rec = getMonthMetrics(state.activeMonth, 'orcado').receitas || 1;
-      document.getElementById('loansCards').innerHTML = state.financiamentos.map((f, idx) => {
-        const comp = ((f.parcela / rec) * 100).toFixed(1);
+      const box = document.getElementById('loansCards');
+      box.innerHTML = state.loans.map(l => {
+        const pct = Math.min(100, Math.max(0, ((l.original - l.saldo) / l.original) * 100));
         return `
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#2C5282]">${f.sistema}</span>
-                <h3 class="text-base font-bold text-[#1B365D]">${f.nome}</h3>
+                <h3 class="text-sm sm:text-base font-bold text-[#1B365D]">${l.nome}</h3>
+                <p class="text-xs text-slate-500">${l.banco} • ${l.taxa}% a.a.</p>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 tabular-nums">${comp}% renda</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${l.restantes}x</span>
             </div>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs tabular-nums">
               <div class="bg-slate-50 rounded-xl p-2.5">
-                <p class="text-[10px] text-slate-500">Parcela</p>
-                <p class="text-sm font-bold text-[#1B365D] tabular-nums">${formatBRL(f.parcela)}</p>
+                <p class="text-slate-400">Saldo Devedor</p>
+                <p class="font-bold text-slate-800 mt-0.5">${fmtBRL(l.saldo)}</p>
               </div>
               <div class="bg-slate-50 rounded-xl p-2.5">
-                <p class="text-[10px] text-slate-500">Saldo</p>
-                <p class="text-sm font-bold text-slate-800 tabular-nums">${formatBRL(f.saldoDevedor)}</p>
-              </div>
-              <div class="bg-slate-50 rounded-xl p-2.5">
-                <p class="text-[10px] text-slate-500">Prazo</p>
-                <p class="text-sm font-bold text-slate-800 tabular-nums">${f.prazoRestante}m</p>
+                <p class="text-slate-400">Parcela Base</p>
+                <p class="font-bold text-[#1B365D] mt-0.5">${fmtBRL(l.parcela)}</p>
               </div>
             </div>
-            <button type="button" onclick="carregarContrato(${idx})"
-              class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
-              Simular no PMT
-            </button>
           </div>
         `;
       }).join('');
+
+      calcSimulator();
     }
 
-    window.carregarContrato = function (idx) {
-      const f = state.financiamentos[idx];
-      if (!f || !f.saldoDevedor) {
-        showToast('Contrato sem saldo devedor ativo.');
-        return;
-      }
-      document.getElementById('simValor').value = f.saldoDevedor;
-      document.getElementById('simTaxa').value = f.taxaAnual;
-      document.getElementById('simMeses').value = f.prazoRestante;
-      updateSimulador();
-      showToast(`Simulador carregado com ${f.nome}`);
-    };
+    function calcSimulator() {
+      const pv = Math.max(0, Number(document.getElementById('simValor').value || 0));
+      const taxaAnual = Math.max(0, Number(document.getElementById('simTaxa').value || 0)) / 100;
+      const n = Math.max(1, Number(document.getElementById('simMeses').value || 1));
+      const extra = Math.max(0, Number(document.getElementById('simExtra').value || 0));
+      const r = taxaAnual / 12;
 
-    function updateSimulador() {
-      const pv = Math.max(0, Number(document.getElementById('simValor').value) || 0);
-      const taxaAa = Math.max(0, Number(document.getElementById('simTaxa').value) || 0);
-      const n = Math.max(1, Number(document.getElementById('simMeses').value) || 1);
-      const extra = Math.max(0, Number(document.getElementById('simExtra').value) || 0);
+      const pmt = r > 0 ? (pv * r) / (1 - Math.pow(1 + r, -n)) : pv / n;
+      const jurosBase = Math.max(0, pmt * n - pv);
 
-      const i = Math.pow(1 + taxaAa / 100, 1 / 12) - 1;
-      const pmt = i > 0 ? (pv * i) / (1 - Math.pow(1 + i, -n)) : pv / n;
-      const jurosBase = pmt * n - pv;
-
-      // Simulação com amortização extra mensal
       let saldo = pv;
-      let meses = 0;
+      let mesesNovo = 0;
       let jurosNovo = 0;
-      const maxIter = 1200;
-      while (saldo > 0.01 && meses < maxIter) {
-        const j = saldo * i;
+      const maxIter = 600;
+      while (saldo > 0.01 && mesesNovo < maxIter) {
+        const j = saldo * r;
+        const amort = Math.min(saldo, Math.max(0, pmt + extra - j));
+        if (amort <= 0) { mesesNovo = n; jurosNovo = jurosBase; break; }
         jurosNovo += j;
-        const amort = Math.min(saldo, pmt - j + extra);
-        if (amort <= 0) { meses = n; jurosNovo = jurosBase; break; }
         saldo -= amort;
-        meses++;
+        mesesNovo++;
       }
 
       const economia = Math.max(0, jurosBase - jurosNovo);
-      document.getElementById('simPmt').textContent = formatBRL(pmt);
-      document.getElementById('simPrazoNovo').textContent = `${meses} meses`;
-      document.getElementById('simJurosBase').textContent = formatBRL(jurosBase);
-      document.getElementById('simJurosNovo').textContent = formatBRL(jurosNovo);
-      document.getElementById('simEconomiaBadge').textContent = `Economia: ${formatBRL(economia)}`;
+      document.getElementById('simPmt').textContent = fmtBRL(pmt);
+      document.getElementById('simPrazoNovo').textContent = `${mesesNovo} meses`;
+      document.getElementById('simJurosBase').textContent = fmtBRL(jurosBase);
+      document.getElementById('simJurosNovo').textContent = fmtBRL(jurosNovo);
+      document.getElementById('simEconomiaBadge').textContent = `Economia: ${fmtBRL(economia)}`;
     }
 
-    // ==================== NAVEGAÇÃO, MODAIS & PWA ====================
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tab}`).classList.remove('hidden');
-
-      document.querySelectorAll('#desktopTabs .tab-btn').forEach(btn => {
-        btn.className = btn.dataset.tab === tab
-          ? 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-400 text-white transition'
-          : 'tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-200 hover:text-white transition';
-      });
-
-      document.querySelectorAll('.mobile-tab').forEach(btn => {
-        btn.className = btn.dataset.tab === tab
-          ? 'mobile-tab py-2.5 flex flex-col items-center gap-0.5 text-[#1B365D] font-semibold'
-          : 'mobile-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-500';
-      });
-
-      if (tab === 'resumo') drawChartCanvas();
-    }
-
-    function openLancamentoModal() {
-      const selComp = document.getElementById('lancCompetencia');
-      selComp.innerHTML = MONTHS.map((m, i) => `<option value="${i}" ${i === state.activeMonth ? 'selected' : ''}>${m}/2026</option>`).join('');
-
+    function populateCategorySelects() {
       const tipo = document.getElementById('lancTipo').value;
-      const selCat = document.getElementById('lancCategoria');
-      selCat.innerHTML = CATEGORIES.filter(c => c.grupo === tipo).map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+      const sel = document.getElementById('lancCategoria');
+      sel.innerHTML = (CATEGORIES[tipo] || []).map(c => `<option value="${c}">${c}</option>`).join('');
 
-      const mStr = String(state.activeMonth + 1).padStart(2, '0');
-      document.getElementById('lancData').value = `2026-${mStr}-27`;
-      document.getElementById('modalLancamento').classList.remove('hidden');
+      const filterCat = document.getElementById('filterCategoria');
+      const prev = filterCat.value;
+      const allCats = Object.values(CATEGORIES).flat();
+      filterCat.innerHTML = `<option value="ALL">Todas as categorias</option>` + allCats.map(c => `<option value="${c}">${c}</option>`).join('');
+      if ([...filterCat.options].some(o => o.value === prev)) filterCat.value = prev;
     }
 
-    function downloadFile(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
+    function populateMonthSelects() {
+      const activeSel = document.getElementById('activeMonthSelect');
+      const compSel = document.getElementById('lancCompetencia');
+      const opts = MONTHS.map((m, i) => `<option value="${i}">${m}/2026</option>`).join('');
+      activeSel.innerHTML = opts;
+      compSel.innerHTML = opts;
+      activeSel.value = String(state.activeMonth);
+      compSel.value = String(state.activeMonth);
+    }
+
+    function renderAll() {
+      renderResumo();
+      renderLancamentos();
+      renderFluxo();
+      renderFinanciamentos();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
+      a.href = URL.createObjectURL(blob);
+      a.download = 'controle-financeiro-familia-estefano.json';
       a.click();
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(a.href);
+      showToast('Backup JSON exportado.');
     }
 
-    function exportCSV() {
-      const lines = ['DataCompra;Competencia;Tipo;Categoria;Pagamento;Descricao;Valor'];
-      state.lancamentos.forEach(l => {
-        const cat = CATEGORIES.find(c => c.id === l.categoria)?.nome || l.categoria;
-        lines.push(`${l.data};${MONTHS[l.competencia]}/2026;${l.tipo};${cat};${l.pagamento};"${l.descricao.replace(/"/g, '""')}";${l.valor}`);
+    function exportCsv() {
+      const header = ['Data','Competencia','Tipo','Categoria','Descricao','Pagamento','Valor'];
+      const lines = [header.join(';')];
+      state.transactions.forEach(t => {
+        lines.push([
+          t.date,
+          MONTHS[t.month] + '/2026',
+          t.type,
+          `"${t.category}"`,
+          `"${t.desc.replace(/"/g,'""')}"`,
+          t.payment,
+          String(t.amount).replace('.', ',')
+        ].join(';'));
       });
-      downloadFile(lines.join('\n'), 'lancamentos_residenciais_curitiba.csv', 'text/csv;charset=utf-8;');
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'lancamentos-familia-estefano.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
       showToast('CSV exportado.');
     }
 
-    function setupPWA() {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#1B365D"/><path d="M24 62L64 28l40 34v38a6 6 0 01-6 6H74V78H54v28H30a6 6 0 01-6-6V62z" fill="#34D399"/></svg>`;
-      const svgUrl = 'data:image/svg+xml;base64,' + btoa(svg);
-      document.getElementById('downloadSvgIcon').href = svgUrl;
+    // Eventos
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
 
-      const manifest = {
-        name: 'Controle Financeiro Residencial',
-        short_name: 'Finanças Casa',
-        start_url: '.',
-        display: 'standalone',
-        background_color: '#F1F5F9',
-        theme_color: '#1B365D',
-        icons: [{ src: svgUrl, sizes: '128x128', type: 'image/svg+xml' }]
-      };
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
-      document.head.appendChild(link);
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        const swCode = `const CACHE='cfr-v1';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).then(() => {
-          document.getElementById('swStatusBadge').textContent = 'Service Worker ativo';
-        }).catch(() => {});
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      setupPWA();
-
-      document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-      document.getElementById('activeMonthSelect').addEventListener('change', e => { state.activeMonth = Number(e.target.value); renderAll(); });
-
-      const setMode = m => { state.mode = m; renderAll(); };
-      document.getElementById('modeOrcado').addEventListener('click', () => setMode('orcado'));
-      document.getElementById('modeRealizado').addEventListener('click', () => setMode('realizado'));
-      document.getElementById('modeOrcadoMobile').addEventListener('click', () => setMode('orcado'));
-      document.getElementById('modeRealizadoMobile').addEventListener('click', () => setMode('realizado'));
-
-      document.getElementById('fabAdd').addEventListener('click', openLancamentoModal);
-      document.getElementById('btnAddLancamentoTab').addEventListener('click', openLancamentoModal);
-      document.getElementById('closeModalLancamento').addEventListener('click', () => document.getElementById('modalLancamento').classList.add('hidden'));
-
-      document.getElementById('lancTipo').addEventListener('change', () => {
-        const tipo = document.getElementById('lancTipo').value;
-        document.getElementById('lancCategoria').innerHTML = CATEGORIES.filter(c => c.grupo === tipo).map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
-      });
-
-      document.getElementById('formLancamento').addEventListener('submit', e => {
-        e.preventDefault();
-        state.lancamentos.unshift({
-          id: Date.now(),
-          data: document.getElementById('lancData').value,
-          competencia: Number(document.getElementById('lancCompetencia').value),
-          tipo: document.getElementById('lancTipo').value,
-          categoria: document.getElementById('lancCategoria').value,
-          pagamento: document.getElementById('lancPagamento').value,
-          descricao: document.getElementById('lancDescricao').value.trim(),
-          valor: Math.max(0.01, Number(document.getElementById('lancValor').value) || 0),
-        });
-        document.getElementById('modalLancamento').classList.add('hidden');
-        e.target.reset();
-        renderAll();
-        showToast('Lançamento salvo e conciliado.');
-      });
-
-      ['filterTipo', 'filterCategoria', 'filterBusca'].forEach(id => {
-        document.getElementById(id).addEventListener('input', renderLancamentos);
-      });
-
-      document.getElementById('btnAportarReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.remove('hidden'));
-      document.getElementById('closeModalReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.add('hidden'));
-      document.getElementById('formReserva').addEventListener('submit', e => {
-        e.preventDefault();
-        const alvo = document.getElementById('reservaAlvo').value;
-        const val = Math.max(1, Number(document.getElementById('reservaValor').value) || 0);
-        state.reservas[alvo].atual += val;
-        document.getElementById('modalReserva').classList.add('hidden');
-        e.target.reset();
-        renderAll();
-        showToast('Aporte registrado na reserva.');
-      });
-
-      document.getElementById('btnReplicarMes').addEventListener('click', () => {
-        const m = state.activeMonth;
-        CATEGORIES.forEach(c => { state.fluxo[c.id] = rep(Number(state.fluxo[c.id]?.[m]) || 0); });
-        renderAll();
-        showToast(`Orçamento de ${MONTHS[m]} replicado para o ano.`);
-      });
-
-      const resetDemo = () => { state = createDefaultState(); renderAll(); showToast('Exemplos restaurados.'); };
-      document.getElementById('btnResetDemoFluxo').addEventListener('click', resetDemo);
-      document.getElementById('btnResetAll').addEventListener('click', () => { resetDemo(); document.getElementById('modalInstall').classList.add('hidden'); });
-
-      ['simValor', 'simTaxa', 'simMeses', 'simExtra'].forEach(id => document.getElementById(id).addEventListener('input', updateSimulador));
-
-      document.getElementById('btnOpenInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.remove('hidden'));
-      document.getElementById('closeModalInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.add('hidden'));
-
-      document.getElementById('btnExportJson').addEventListener('click', () => {
-        downloadFile(JSON.stringify(state, null, 2), 'controle_financeiro_residencial.json', 'application/json');
-        showToast('Backup JSON exportado.');
-      });
-      document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
-      document.getElementById('btnExportCsvTab').addEventListener('click', exportCSV);
-
-      document.getElementById('inputImportJson').addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            state = { ...createDefaultState(), ...JSON.parse(reader.result) };
-            renderAll();
-            document.getElementById('modalInstall').classList.add('hidden');
-            showToast('Backup JSON importado.');
-          } catch {
-            showToast('Arquivo JSON inválido.');
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      window.addEventListener('resize', () => {
-        if (!document.getElementById('tab-resumo').classList.contains('hidden')) drawChartCanvas();
-      });
-
+    document.getElementById('activeMonthSelect').addEventListener('change', e => {
+      state.activeMonth = Number(e.target.value);
+      document.getElementById('lancCompetencia').value = String(state.activeMonth);
+      saveState();
       renderAll();
     });
+
+    document.getElementById('modeOrcado').addEventListener('click', () => setMode('orcado'));
+    document.getElementById('modeRealizado').addEventListener('click', () => setMode('realizado'));
+    document.getElementById('modeOrcadoMobile').addEventListener('click', () => setMode('orcado'));
+    document.getElementById('modeRealizadoMobile').addEventListener('click', () => setMode('realizado'));
+
+    const openLancModal = () => {
+      document.getElementById('lancData').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('lancCompetencia').value = String(state.activeMonth);
+      populateCategorySelects();
+      document.getElementById('modalLancamento').classList.remove('hidden');
+    };
+
+    document.getElementById('fabAdd').addEventListener('click', openLancModal);
+    document.getElementById('btnAddLancamentoTab').addEventListener('click', openLancModal);
+    document.getElementById('closeModalLancamento').addEventListener('click', () => document.getElementById('modalLancamento').classList.add('hidden'));
+    document.getElementById('lancTipo').addEventListener('change', populateCategorySelects);
+
+    document.getElementById('formLancamento').addEventListener('submit', e => {
+      e.preventDefault();
+      state.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        date: document.getElementById('lancData').value,
+        month: Number(document.getElementById('lancCompetencia').value),
+        type: document.getElementById('lancTipo').value,
+        category: document.getElementById('lancCategoria').value,
+        desc: document.getElementById('lancDescricao').value.trim(),
+        payment: document.getElementById('lancPagamento').value,
+        amount: Number(document.getElementById('lancValor').value)
+      });
+      saveState();
+      document.getElementById('formLancamento').reset();
+      document.getElementById('modalLancamento').classList.add('hidden');
+      renderAll();
+      showToast('Lançamento salvo e conciliado.');
+    });
+
+    document.getElementById('btnAportarReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.remove('hidden'));
+    document.getElementById('closeModalReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.add('hidden'));
+    document.getElementById('formReserva').addEventListener('submit', e => {
+      e.preventDefault();
+      const alvo = document.getElementById('reservaAlvo').value;
+      const val = Number(document.getElementById('reservaValor').value || 0);
+      state.reservas[alvo].atual += val;
+      saveState();
+      document.getElementById('modalReserva').classList.add('hidden');
+      document.getElementById('formReserva').reset();
+      renderResumo();
+      showToast('Aporte registrado na reserva.');
+    });
+
+    document.getElementById('btnOpenInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.remove('hidden'));
+    document.getElementById('closeModalInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.add('hidden'));
+    document.getElementById('btnExportJson').addEventListener('click', exportJson);
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnExportCsvTab').addEventListener('click', exportCsv);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    document.getElementById('inputImportJson').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        state = { ...createDefaultState(), ...parsed };
+        saveState();
+        populateMonthSelects();
+        renderAll();
+        document.getElementById('modalInstall').classList.add('hidden');
+        showToast('Backup JSON importado.');
+      } catch {
+        showToast('Arquivo JSON inválido.');
+      }
+    });
+
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      if (!confirm('Restaurar todos os dados locais para os exemplos iniciais?')) return;
+      state = createDefaultState();
+      saveState();
+      populateMonthSelects();
+      renderAll();
+      document.getElementById('modalInstall').classList.add('hidden');
+      showToast('Dados locais restaurados.');
+    });
+
+    document.getElementById('btnResetDemoFluxo').addEventListener('click', () => {
+      if (!confirm('Restaurar os valores orçados de exemplo?')) return;
+      state.budget = createDefaultState().budget;
+      saveState();
+      renderAll();
+      showToast('Orçamento de exemplo restaurado.');
+    });
+
+    document.getElementById('btnReplicarMes').addEventListener('click', () => {
+      const m = state.activeMonth;
+      ['receita','fixo','variavel','investimento'].forEach(tp => {
+        Object.keys(state.budget[tp] || {}).forEach(cat => {
+          const val = state.budget[tp][cat][m];
+          state.budget[tp][cat] = Array(12).fill(val);
+        });
+      });
+      saveState();
+      renderAll();
+      showToast(`Valores de ${MONTHS[m]} copiados para o ano.`);
+    });
+
+    ['filterTipo','filterCategoria','filterBusca'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderLancamentos);
+    });
+    ['simValor','simTaxa','simMeses','simExtra'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcSimulator);
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentTab === 'resumo') drawChart();
+    });
+
+    // Inicialização
+    populateMonthSelects();
+    populateCategorySelects();
+    setMode(state.mode || 'orcado');
+    setActiveTab('resumo');
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => {
+            const b = document.getElementById('swStatusBadge');
+            if (b) b.textContent = 'Offline ativo';
+          })
+          .catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="description" content="PWA de controle financeiro residencial: Resumo 50/30/20, Lançamentos Diários com competência de fatura, Fluxo Mensal Orçado vs. Realizado e Financiamentos." />
+  <title>Controle Financeiro Residencial — Versão Final</title>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              900: '#0F2342',
+              800: '#1B365D',
+              700: '#2C5282',
+              600: '#3182CE',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      background-color: #F1F5F9;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(92px + var(--safe-bottom));
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .table-wrap::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .sheet-enter {
+      animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); opacity: 0.65; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Cabeçalho Fixo -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-[#0F2342] via-[#1B365D] to-[#2C5282] text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Controle Financeiro Residencial</h1>
+          <p class="text-[11px] text-slate-200 truncate">Curitiba • Família • Orçado vs. Realizado</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Modo Orçado / Realizado -->
+        <div class="hidden sm:flex rounded-xl bg-white/10 p-0.5 border border-white/15 text-xs">
+          <button id="modeOrcado" type="button" class="mode-btn px-2.5 py-1.5 rounded-lg font-semibold bg-white text-[#1B365D] transition">Orçado</button>
+          <button id="modeRealizado" type="button" class="mode-btn px-2.5 py-1.5 rounded-lg font-medium text-white/90 hover:text-white transition">Realizado</button>
+        </div>
+
+        <select id="activeMonthSelect" aria-label="Mês de competência"
+          class="bg-white/15 hover:bg-white/20 text-white text-xs sm:text-sm font-medium rounded-xl px-2.5 py-2 border border-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-300 cursor-pointer">
+        </select>
+
+        <button id="btnOpenInstall" type="button" title="PWA, Backup e Sincronização"
+          class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition active:scale-95"
+          aria-label="Opções de PWA e backup">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação Desktop -->
+    <nav class="hidden md:block bg-[#0F2342]/45 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+        <div class="flex gap-1" id="desktopTabs">
+          <button data-tab="resumo" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-400 text-white transition">Resumo</button>
+          <button data-tab="lancamentos" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-200 hover:text-white transition">Lançamentos</button>
+          <button data-tab="fluxo" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-200 hover:text-white transition">Fluxo</button>
+          <button data-tab="financiamentos" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-200 hover:text-white transition">Financiamentos</button>
+        </div>
+        <span id="swStatusBadge" class="text-[11px] text-emerald-300 font-medium">PWA pronto</span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-20 right-4 z-50 hidden max-w-sm bg-[#0F2342] text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastText">Salvo com sucesso.</span>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Barra Mobile de Modo Orçado / Realizado -->
+    <div class="flex sm:hidden items-center justify-between bg-white rounded-2xl p-2 border border-slate-200/80 shadow-sm no-print">
+      <span class="text-xs font-semibold text-slate-600 pl-2">Base do painel:</span>
+      <div class="flex rounded-xl bg-slate-100 p-0.5 text-xs">
+        <button id="modeOrcadoMobile" type="button" class="mode-btn px-3 py-1.5 rounded-lg font-semibold bg-[#1B365D] text-white transition">Orçado</button>
+        <button id="modeRealizadoMobile" type="button" class="mode-btn px-3 py-1.5 rounded-lg font-medium text-slate-600 transition">Realizado</button>
+      </div>
+    </div>
+
+    <!-- ==================== ABA 1: RESUMO ==================== -->
+    <section id="tab-resumo" class="tab-panel space-y-5">
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Receitas</p>
+          <p id="kpiReceitas" class="mt-1 text-lg sm:text-xl font-bold text-emerald-700 tabular-nums">R$ 0,00</p>
+          <p id="kpiReceitasSub" class="text-[11px] text-slate-400 mt-0.5">Competência</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Custos Fixos</p>
+          <p id="kpiFixos" class="mt-1 text-lg sm:text-xl font-bold text-[#1B365D] tabular-nums">R$ 0,00</p>
+          <p id="kpiFixosPct" class="text-[11px] text-slate-400 mt-0.5">0% da receita</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Custos Variáveis</p>
+          <p id="kpiVariaveis" class="mt-1 text-lg sm:text-xl font-bold text-amber-700 tabular-nums">R$ 0,00</p>
+          <p id="kpiVariaveisPct" class="text-[11px] text-slate-400 mt-0.5">0% da receita</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Investimentos</p>
+          <p id="kpiInvestimentos" class="mt-1 text-lg sm:text-xl font-bold text-sky-700 tabular-nums">R$ 0,00</p>
+          <p id="kpiInvestimentosPct" class="text-[11px] text-slate-400 mt-0.5">0% da receita</p>
+        </div>
+        <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-[#0F2342] to-[#2C5282] text-white rounded-2xl p-4 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-200">Saldo Líquido</p>
+          <p id="kpiSaldo" class="mt-1 text-lg sm:text-xl font-bold tabular-nums">R$ 0,00</p>
+          <p id="kpiSaldoStatus" class="text-[11px] text-emerald-300 mt-0.5">Após aportes</p>
+        </div>
+      </div>
+
+      <!-- Diagnóstico 50/30/20 + Gráfico SVG/Canvas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Diagnóstico 50 / 30 / 20</h2>
+              <p class="text-xs text-slate-500">Base: <span id="diagModeLabel" class="font-semibold text-slate-700">Orçado</span></p>
+            </div>
+            <span id="diagBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">—</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-medium">
+              <span class="text-slate-700">Necessidades (Fixos) • Meta 50%</span>
+              <span id="bar50Label" class="tabular-nums font-semibold text-[#1B365D]">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="bar50Fill" class="h-full bg-[#1B365D] rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-medium">
+              <span class="text-slate-700">Estilo de Vida (Variáveis) • Meta 30%</span>
+              <span id="bar30Label" class="tabular-nums font-semibold text-amber-700">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="bar30Fill" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-medium">
+              <span class="text-slate-700">Investimentos e Reservas • Meta 20%</span>
+              <span id="bar20Label" class="tabular-nums font-semibold text-emerald-700">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="bar20Fill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 text-xs text-slate-600 leading-relaxed" id="diagText">
+            Carregando diagnóstico...
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Receitas vs. Saídas (Jan–Dez)</h2>
+              <p class="text-xs text-slate-500">Gráfico nativo em Canvas (sem dependência externa)</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5 text-slate-600"><i class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></i>Receitas</span>
+              <span class="flex items-center gap-1.5 text-slate-600"><i class="w-2.5 h-2.5 rounded-full bg-[#1B365D] inline-block"></i>Saídas</span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[245px]">
+            <canvas id="chartCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reservas Separadas + Alertas de Teto por Categoria -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Reservas -->
+        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Reservas Separadas</h2>
+              <p class="text-xs text-slate-500">Emergência familiar vs. Viagem em família</p>
+            </div>
+            <button id="btnAportarReserva" type="button" class="text-xs font-semibold text-[#2C5282] hover:underline">+ Aporte</button>
+          </div>
+
+          <div class="space-y-3" id="reservasBox"></div>
+        </div>
+
+        <!-- Alertas de Teto por Categoria -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Alertas de Teto por Categoria</h2>
+              <p class="text-xs text-slate-500">Realizado (inclui faturas no mês de competência) vs. Teto mensal</p>
+            </div>
+            <span id="alertCountBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 alertas</span>
+          </div>
+          <div id="tetosList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: LANÇAMENTOS ==================== -->
+    <section id="tab-lancamentos" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">Lançamentos Diários & Competência de Fatura</h2>
+            <p class="text-xs text-slate-500">Conciliação automática por categoria no mês de competência selecionado.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnAddLancamentoTab" type="button"
+              class="px-4 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#2C5282] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              + Novo Lançamento
+            </button>
+            <button id="btnExportCsvTab" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">
+              CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <select id="filterTipo" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white">
+            <option value="ALL">Todos os tipos</option>
+            <option value="receita">Receita</option>
+            <option value="fixo">Custo Fixo</option>
+            <option value="variavel">Custo Variável</option>
+            <option value="investimento">Investimento</option>
+          </select>
+          <select id="filterCategoria" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white">
+            <option value="ALL">Todas as categorias</option>
+          </select>
+          <input id="filterBusca" type="search" placeholder="Buscar descrição..."
+            class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
+          <div class="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs sm:text-sm">
+            <span class="text-slate-500">Total:</span>
+            <strong id="lancamentosTotal" class="tabular-nums text-[#1B365D]">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[760px]">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="text-left px-3 py-2.5 font-semibold">Compra</th>
+                <th class="text-left px-3 py-2.5 font-semibold">Fatura/Comp.</th>
+                <th class="text-left px-3 py-2.5 font-semibold">Descrição</th>
+                <th class="text-left px-3 py-2.5 font-semibold">Categoria</th>
+                <th class="text-left px-3 py-2.5 font-semibold">Pagamento</th>
+                <th class="text-right px-3 py-2.5 font-semibold">Valor</th>
+                <th class="text-center px-3 py-2.5 font-semibold">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="lancamentosBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: FLUXO ==================== -->
+    <section id="tab-fluxo" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">Fluxo Mensal — Matriz Orçado vs. Realizado</h2>
+            <p class="text-xs text-slate-500">Edite o orçamento base diretamente. A conciliação exibe Realizado e Desvio sem duplicar valores.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnReplicarMes" type="button"
+              class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+              Copiar mês para o ano
+            </button>
+            <button id="btnResetDemoFluxo" type="button"
+              class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+              Restaurar exemplos
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[1260px]" id="fluxoTable">
+            <thead class="bg-[#1B365D] text-white sticky top-0 z-10">
+              <tr>
+                <th class="text-left px-3 py-2.5 font-semibold sticky left-0 bg-[#1B365D] z-20 min-w-[225px]">Categoria</th>
+                <th class="text-right px-2 py-2.5 font-medium">Jan</th>
+                <th class="text-right px-2 py-2.5 font-medium">Fev</th>
+                <th class="text-right px-2 py-2.5 font-medium">Mar</th>
+                <th class="text-right px-2 py-2.5 font-medium">Abr</th>
+                <th class="text-right px-2 py-2.5 font-medium">Mai</th>
+                <th class="text-right px-2 py-2.5 font-medium">Jun</th>
+                <th class="text-right px-2 py-2.5 font-medium">Jul</th>
+                <th class="text-right px-2 py-2.5 font-medium">Ago</th>
+                <th class="text-right px-2 py-2.5 font-medium">Set</th>
+                <th class="text-right px-2 py-2.5 font-medium">Out</th>
+                <th class="text-right px-2 py-2.5 font-medium">Nov</th>
+                <th class="text-right px-2 py-2.5 font-medium">Dez</th>
+                <th class="text-right px-3 py-2.5 font-semibold bg-[#0F2342]">Total Ano</th>
+                <th class="text-right px-3 py-2.5 font-semibold bg-[#0F2342]">Média</th>
+                <th class="text-right px-3 py-2.5 font-semibold bg-[#0F2342]">Desvio Mês</th>
+              </tr>
+            </thead>
+            <tbody id="fluxoBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 4: FINANCIAMENTOS ==================== -->
+    <section id="tab-financiamentos" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4" id="loansCards"></div>
+
+      <!-- Simulador Price (PMT) + Amortização Extra -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">Simulador Price (PMT) & Amortização Extra</h2>
+            <p class="text-xs text-slate-500">Compare o prazo e os juros economizados com amortizações mensais extras.</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700" id="simEconomiaBadge">Economia: R$ 0,00</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Saldo Devedor (R$)</label>
+            <input id="simValor" type="number" step="1000" value="285000"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2C5282]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Taxa Anual (% a.a.)</label>
+            <input id="simTaxa" type="number" step="0.1" value="9.6"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2C5282]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Prazo Restante (meses)</label>
+            <input id="simMeses" type="number" step="1" value="216"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2C5282]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amortização Extra / Mês (R$)</label>
+            <input id="simExtra" type="number" step="100" value="500"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-[#2C5282]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+            <p class="text-xs text-slate-500">Parcela Base (PMT)</p>
+            <p id="simPmt" class="text-lg font-bold text-[#1B365D] tabular-nums mt-0.5">R$ 0,00</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+            <p class="text-xs text-slate-500">Prazo c/ Amortização</p>
+            <p id="simPrazoNovo" class="text-lg font-bold text-emerald-700 tabular-nums mt-0.5">0 meses</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+            <p class="text-xs text-slate-500">Juros Base</p>
+            <p id="simJurosBase" class="text-lg font-bold text-slate-800 tabular-nums mt-0.5">R$ 0,00</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+            <p class="text-xs text-slate-500">Juros c/ Amortização</p>
+            <p id="simJurosNovo" class="text-lg font-bold text-emerald-700 tabular-nums mt-0.5">R$ 0,00</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Botão Flutuante (+) -->
+  <button id="fabAdd" type="button" title="Novo lançamento rápido" aria-label="Novo lançamento rápido"
+    class="fixed right-4 bottom-20 md:bottom-6 z-40 w-14 h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white shadow-xl shadow-emerald-900/25 flex items-center justify-center text-2xl font-bold transition active:scale-95 no-print">
+    +
+  </button>
+
+  <!-- Navegação Inferior Mobile (4 Abas) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 no-print"
+    style="padding-bottom: var(--safe-bottom);">
+    <div class="grid grid-cols-4 text-[11px] font-medium">
+      <button data-tab="resumo" class="mobile-tab py-2.5 flex flex-col items-center gap-0.5 text-[#1B365D] font-semibold">
+        <span>Resumo</span>
+      </button>
+      <button data-tab="lancamentos" class="mobile-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-500">
+        <span>Lançamentos</span>
+      </button>
+      <button data-tab="fluxo" class="mobile-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-500">
+        <span>Fluxo</span>
+      </button>
+      <button data-tab="financiamentos" class="mobile-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-500">
+        <span>Financ.</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal / Bottom-Sheet: Novo Lançamento -->
+  <div id="modalLancamento" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#1B365D]">Novo Lançamento Rápido</h3>
+        <button id="closeModalLancamento" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <form id="formLancamento" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Data da Compra</label>
+            <input id="lancData" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Competência / Fatura</label>
+            <select id="lancCompetencia" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo</label>
+            <select id="lancTipo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="variavel">Custo Variável</option>
+              <option value="fixo">Custo Fixo</option>
+              <option value="receita">Receita</option>
+              <option value="investimento">Investimento</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Forma de Pagamento</label>
+            <select id="lancPagamento" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option>PIX</option>
+              <option>Crédito</option>
+              <option>Débito</option>
+              <option>Boleto</option>
+              <option>Dinheiro</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
+          <select id="lancCategoria" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição</label>
+            <input id="lancDescricao" type="text" required placeholder="Ex.: Mercado Festval, Escola, Posto..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Valor (R$)</label>
+            <input id="lancValor" type="number" step="0.01" min="0.01" required placeholder="0,00"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-[#1B365D] hover:bg-[#2C5282] text-white text-sm font-semibold shadow transition">
+          Salvar e Conciliar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Aporte em Reserva -->
+  <div id="modalReserva" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#1B365D]">Registrar Aporte em Reserva</h3>
+        <button id="closeModalReserva" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <form id="formReserva" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Reserva</label>
+          <select id="reservaAlvo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="emergencia">Reserva de Emergência (6 meses)</option>
+            <option value="viagem">Viagem em Família</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Valor do Aporte (R$)</label>
+          <input id="reservaValor" type="number" step="50" min="1" required placeholder="500"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+          Confirmar Aporte
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: PWA, Backup JSON/CSV e Hospedagem HTTPS -->
+  <div id="modalInstall" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#1B365D]">PWA, Backup e Sincronização</h3>
+        <button id="closeModalInstall" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button id="btnExportJson" type="button" class="px-3 py-2.5 rounded-xl bg-[#1B365D] text-white text-xs font-semibold">Exportar JSON</button>
+        <button id="btnExportCsv" type="button" class="px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Exportar CSV</button>
+        <label class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold text-center cursor-pointer">
+          Importar JSON
+          <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-700 space-y-2">
+        <p class="font-bold text-[#1B365D]">Instalação na Tela Inicial (HTTPS obrigatório)</p>
+        <p><strong>Android (Chrome):</strong> menu ⋮ → <em>Instalar aplicativo</em> ou <em>Adicionar à tela inicial</em>.</p>
+        <p><strong>iPhone (Safari):</strong> <em>Compartilhar</em> → <em>Adicionar à Tela de Início</em>.</p>
+        <p class="text-[11px] text-slate-500">
+          O manifest é injetado via data URI e o Service Worker é registrado via Blob URL quando o navegador permite em contexto HTTPS/localhost. Para cache offline definitivo em produção, publique este <code>index.html</code> em GitHub Pages, Vercel ou Netlify.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button id="btnResetAll" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+          Resetar Tudo para Exemplos
+        </button>
+        <a id="downloadSvgIcon" download="icone-financeiro.svg" class="text-xs font-semibold text-[#2C5282] underline">Baixar ícone SVG</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONSTANTES & ESTADO ====================
+    const STORAGE_KEY = 'cfr_pwa_final_v1';
+    const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+    const CATEGORIES = [
+      // Receitas
+      { id: 'salario_casal', nome: 'Salários / Pró-labore (Casal)', grupo: 'receita', teto: 0 },
+      { id: 'renda_extra', nome: 'Renda Extra / 13º / Bônus', grupo: 'receita', teto: 0 },
+      // Custos Fixos
+      { id: 'fin_residencia', nome: 'Financiamento Residencial (SAC)', grupo: 'fixo', teto: 2800 },
+      { id: 'condominio', nome: 'Condomínio Apê Curitiba', grupo: 'fixo', teto: 780 },
+      { id: 'iptu', nome: 'IPTU / Taxas Municipais', grupo: 'fixo', teto: 240 },
+      { id: 'escola_filhos', nome: 'Escola & Atividades Filhos', grupo: 'fixo', teto: 1850 },
+      { id: 'fin_veiculo_1', nome: 'Financiamento Veículo 1', grupo: 'fixo', teto: 1250 },
+      { id: 'fin_veiculo_2', nome: 'Financiamento Veículo 2 (Opcional)', grupo: 'fixo', teto: 750 },
+      { id: 'saude_plano', nome: 'Plano de Saúde Família', grupo: 'fixo', teto: 950 },
+      { id: 'seguros', nome: 'Seguros (Auto / Residência)', grupo: 'fixo', teto: 320 },
+      // Custos Variáveis
+      { id: 'mercado', nome: 'Supermercado & Feira', grupo: 'variavel', teto: 1800 },
+      { id: 'combustivel', nome: 'Combustível & Estacionamento', grupo: 'variavel', teto: 750 },
+      { id: 'energia_agua_gas', nome: 'Energia, Água e Gás', grupo: 'variavel', teto: 520 },
+      { id: 'farmacia', nome: 'Farmácia & Pediatria', grupo: 'variavel', teto: 320 },
+      { id: 'lazer_familia', nome: 'Lazer & Família', grupo: 'variavel', teto: 850 },
+      // Investimentos
+      { id: 'reserva_emergencia', nome: 'Aporte Reserva Emergência', grupo: 'investimento', teto: 1200 },
+      { id: 'reserva_viagem', nome: 'Aporte Viagem em Família', grupo: 'investimento', teto: 600 },
+    ];
+
+    const rep = v => Array(12).fill(v);
+
+    function createDefaultState() {
+      return {
+        activeMonth: 11, // Dez/2026 para bater com exemplos iniciais
+        mode: 'orcado', // 'orcado' | 'realizado'
+        reservas: {
+          emergencia: { atual: 34500, meta: 54000 },
+          viagem: { atual: 7800, meta: 15000 },
+        },
+        fluxo: {
+          salario_casal: rep(13800),
+          renda_extra: [0, 0, 0, 0, 0, 0, 1800, 0, 0, 0, 3200, 6800],
+          fin_residencia: rep(2680),
+          condominio: rep(720),
+          iptu: rep(210),
+          escola_filhos: rep(1750),
+          fin_veiculo_1: rep(1190),
+          fin_veiculo_2: rep(0),
+          saude_plano: rep(890),
+          seguros: rep(290),
+          mercado: rep(1680),
+          combustivel: rep(640),
+          energia_agua_gas: rep(460),
+          farmacia: rep(240),
+          lazer_familia: rep(780),
+          reserva_emergencia: rep(1100),
+          reserva_viagem: rep(550),
+        },
+        financiamentos: [
+          {
+            id: 'residencia',
+            nome: 'Financiamento Residencial',
+            sistema: 'SAC',
+            parcela: 2680,
+            saldoDevedor: 285000,
+            prazoRestante: 216,
+            taxaAnual: 9.6,
+          },
+          {
+            id: 'veiculo1',
+            nome: 'Financiamento Veículo 1',
+            sistema: 'Price',
+            parcela: 1190,
+            saldoDevedor: 39800,
+            prazoRestante: 36,
+            taxaAnual: 14.2,
+          },
+          {
+            id: 'veiculo2',
+            nome: 'Veículo 2 / Extra (Opcional)',
+            sistema: 'Quitado / Sem Contrato',
+            parcela: 0,
+            saldoDevedor: 0,
+            prazoRestante: 0,
+            taxaAnual: 0,
+          },
+        ],
+        lancamentos: [
+          { id: 101, data: '2026-12-03', competencia: 11, tipo: 'receita', categoria: 'salario_casal', pagamento: 'PIX', descricao: 'Folha salarial família', valor: 13800 },
+          { id: 102, data: '2026-12-05', competencia: 11, tipo: 'fixo', categoria: 'fin_residencia', pagamento: 'Boleto', descricao: 'Parcela apartamento SAC', valor: 2680 },
+          { id: 103, data: '2026-12-08', competencia: 11, tipo: 'fixo', categoria: 'condominio', pagamento: 'Boleto', descricao: 'Condomínio Curitiba', valor: 720 },
+          { id: 104, data: '2026-12-10', competencia: 11, tipo: 'fixo', categoria: 'escola_filhos', pagamento: 'Boleto', descricao: 'Mensalidade escolar + natação', valor: 1750 },
+          { id: 105, data: '2026-11-28', competencia: 11, tipo: 'variavel', categoria: 'mercado', pagamento: 'Crédito', descricao: 'Compra mercado (fatura Dez)', valor: 1590 },
+          { id: 106, data: '2026-12-14', competencia: 11, tipo: 'variavel', categoria: 'combustivel', pagamento: 'PIX', descricao: 'Abastecimento gasolina', valor: 540 },
+          { id: 107, data: '2026-12-19', competencia: 11, tipo: 'variavel', categoria: 'lazer_familia', pagamento: 'Crédito', descricao: 'Parque + jantar em família', valor: 620 },
+          { id: 108, data: '2026-12-20', competencia: 11, tipo: 'investimento', categoria: 'reserva_emergencia', pagamento: 'PIX', descricao: 'Aporte Tesouro Selic', valor: 1100 },
+        ],
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...createDefaultState(), ...parsed };
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    function formatBRL(v) {
+      return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // ==================== CONCILIAÇÃO (ORÇADO vs. REALIZADO) ====================
+    function getRealizadoMap(monthIdx) {
+      const map = {};
+      state.lancamentos.forEach(l => {
+        if (Number(l.competencia) === monthIdx) {
+          map[l.categoria] = (map[l.categoria] || 0) + (Number(l.valor) || 0);
+        }
+      });
+      return map;
+    }
+
+    function getCategoryValue(catId, monthIdx, mode = state.mode) {
+      if (mode === 'realizado') {
+        const map = getRealizadoMap(monthIdx);
+        return Number(map[catId] || 0);
+      }
+      return Number(state.fluxo[catId]?.[monthIdx] || 0);
+    }
+
+    function sumGroup(group, monthIdx, mode = state.mode) {
+      return CATEGORIES.filter(c => c.grupo === group).reduce((acc, c) => acc + getCategoryValue(c.id, monthIdx, mode), 0);
+    }
+
+    function getMonthMetrics(monthIdx, mode = state.mode) {
+      const receitas = sumGroup('receita', monthIdx, mode);
+      const fixos = sumGroup('fixo', monthIdx, mode);
+      const variaveis = sumGroup('variavel', monthIdx, mode);
+      const investimentos = sumGroup('investimento', monthIdx, mode);
+      const saldo = receitas - (fixos + variaveis + investimentos);
+      return { receitas, fixos, variaveis, investimentos, saldo };
+    }
+
+    // ==================== RENDERIZAÇÃO ====================
+    function renderAll() {
+      renderMonthSelect();
+      renderModeButtons();
+      renderResumo();
+      renderLancamentos();
+      renderFluxo();
+      renderFinanciamentos();
+      updateSimulador();
+      saveState();
+    }
+
+    function renderMonthSelect() {
+      const sel = document.getElementById('activeMonthSelect');
+      sel.innerHTML = MONTHS.map((m, i) => `<option value="${i}" ${i === state.activeMonth ? 'selected' : ''}>${m}/2026</option>`).join('');
+    }
+
+    function renderModeButtons() {
+      const isOrc = state.mode === 'orcado';
+      document.getElementById('modeOrcado').className = `mode-btn px-2.5 py-1.5 rounded-lg transition ${isOrc ? 'font-semibold bg-white text-[#1B365D]' : 'font-medium text-white/85'}`;
+      document.getElementById('modeRealizado').className = `mode-btn px-2.5 py-1.5 rounded-lg transition ${!isOrc ? 'font-semibold bg-white text-[#1B365D]' : 'font-medium text-white/85'}`;
+
+      document.getElementById('modeOrcadoMobile').className = `mode-btn px-3 py-1.5 rounded-lg transition ${isOrc ? 'font-semibold bg-[#1B365D] text-white' : 'font-medium text-slate-600'}`;
+      document.getElementById('modeRealizadoMobile').className = `mode-btn px-3 py-1.5 rounded-lg transition ${!isOrc ? 'font-semibold bg-[#1B365D] text-white' : 'font-medium text-slate-600'}`;
+
+      document.getElementById('diagModeLabel').textContent = isOrc ? 'Orçado' : 'Realizado';
+    }
+
+    function renderResumo() {
+      const m = state.activeMonth;
+      const { receitas, fixos, variaveis, investimentos, saldo } = getMonthMetrics(m);
+      const pct = v => receitas > 0 ? ((v / receitas) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiReceitas').textContent = formatBRL(receitas);
+      document.getElementById('kpiReceitasSub').textContent = `${MONTHS[m]}/2026 (${state.mode})`;
+      document.getElementById('kpiFixos').textContent = formatBRL(fixos);
+      document.getElementById('kpiFixosPct').textContent = `${pct(fixos)}% da receita`;
+      document.getElementById('kpiVariaveis').textContent = formatBRL(variaveis);
+      document.getElementById('kpiVariaveisPct').textContent = `${pct(variaveis)}% da receita`;
+      document.getElementById('kpiInvestimentos').textContent = formatBRL(investimentos);
+      document.getElementById('kpiInvestimentosPct').textContent = `${pct(investimentos)}% da receita`;
+
+      document.getElementById('kpiSaldo').textContent = formatBRL(saldo);
+      document.getElementById('kpiSaldoStatus').textContent = saldo >= 0 ? 'Superávit no mês' : 'Déficit no mês';
+
+      // 50/30/20
+      const p50 = receitas > 0 ? (fixos / receitas) * 100 : 0;
+      const p30 = receitas > 0 ? (variaveis / receitas) * 100 : 0;
+      const p20 = receitas > 0 ? (investimentos / receitas) * 100 : 0;
+
+      document.getElementById('bar50Label').textContent = `${p50.toFixed(1)}%`;
+      document.getElementById('bar30Label').textContent = `${p30.toFixed(1)}%`;
+      document.getElementById('bar20Label').textContent = `${p20.toFixed(1)}%`;
+      document.getElementById('bar50Fill').style.width = `${Math.min(100, p50)}%`;
+      document.getElementById('bar30Fill').style.width = `${Math.min(100, p30)}%`;
+      document.getElementById('bar20Fill').style.width = `${Math.min(100, p20)}%`;
+
+      const badge = document.getElementById('diagBadge');
+      const diagText = document.getElementById('diagText');
+      if (p50 <= 56 && p30 <= 35 && p20 >= 12) {
+        badge.textContent = 'Saudável';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        diagText.textContent = 'Estrutura familiar equilibrada com aportes consistentes em emergência e viagem.';
+      } else if (p50 > 60) {
+        badge.textContent = 'Fixos Altos';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+        diagText.textContent = 'Custos fixos (financiamento, condomínio, escola) pressionam o orçamento. Avalie amortização extra.';
+      } else {
+        badge.textContent = 'Atenção';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        diagText.textContent = 'Monitore os tetos de mercado, combustível e lazer para manter o superávit.';
+      }
+
+      drawChartCanvas();
+      renderReservas();
+      renderTetos(m);
+    }
+
+    function drawChartCanvas() {
+      const canvas = document.getElementById('chartCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, rect.width);
+      const h = Math.max(220, rect.height);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const recData = MONTHS.map((_, i) => sumGroup('receita', i));
+      const saiData = MONTHS.map((_, i) => sumGroup('fixo', i) + sumGroup('variavel', i) + sumGroup('investimento', i));
+      const maxVal = Math.max(1000, ...recData, ...saiData);
+
+      const pad = { top: 16, right: 10, bottom: 28, left: 46 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+      const groupW = plotW / 12;
+      const barW = Math.max(5, groupW * 0.32);
+
+      // Grid horizontal
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748B';
+      ctx.font = '10px Inter, sans-serif';
+      for (let g = 0; g <= 4; g++) {
+        const y = pad.top + plotH - (plotH * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        const val = (maxVal * g) / 4;
+        ctx.fillText(`${Math.round(val / 1000)}k`, 6, y + 3);
+      }
+
+      // Barras
+      MONTHS.forEach((mLabel, i) => {
+        const xBase = pad.left + i * groupW + groupW * 0.16;
+        const hRec = (recData[i] / maxVal) * plotH;
+        const hSai = (saiData[i] / maxVal) * plotH;
+
+        ctx.fillStyle = i === state.activeMonth ? '#059669' : '#34D399';
+        ctx.fillRect(xBase, pad.top + plotH - hRec, barW, hRec);
+
+        ctx.fillStyle = i === state.activeMonth ? '#0F2342' : '#1B365D';
+        ctx.fillRect(xBase + barW + 3, pad.top + plotH - hSai, barW, hSai);
+
+        ctx.fillStyle = i === state.activeMonth ? '#0F2342' : '#64748B';
+        ctx.font = i === state.activeMonth ? 'bold 10px Inter, sans-serif' : '10px Inter, sans-serif';
+        ctx.fillText(mLabel, xBase - 2, h - 9);
+      });
+    }
+
+    function renderReservas() {
+      const items = [
+        { key: 'emergencia', label: 'Reserva de Emergência', cor: 'bg-emerald-500' },
+        { key: 'viagem', label: 'Viagem em Família', cor: 'bg-sky-500' },
+      ];
+      document.getElementById('reservasBox').innerHTML = items.map(it => {
+        const r = state.reservas[it.key];
+        const p = r.meta > 0 ? Math.min(100, (r.atual / r.meta) * 100) : 0;
+        return `
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 space-y-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-800">${it.label}</span>
+              <span class="text-[#1B365D] tabular-nums">${p.toFixed(0)}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${it.cor} rounded-full" style="width:${p}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
+              <span>Atual: <strong>${formatBRL(r.atual)}</strong></span>
+              <span>Meta: ${formatBRL(r.meta)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTetos(monthIdx) {
+      const realMap = getRealizadoMap(monthIdx);
+      const cats = CATEGORIES.filter(c => c.teto > 0 && c.grupo !== 'investimento');
+      let alerts = 0;
+
+      const html = cats.map(c => {
+        const real = Number(realMap[c.id] || 0);
+        const pct = (real / c.teto) * 100;
+        const over = real > c.teto;
+        if (over) alerts++;
+        const barColor = over ? 'bg-rose-500' : pct >= 85 ? 'bg-amber-500' : 'bg-[#1B365D]';
+        return `
+          <div class="rounded-xl border ${over ? 'border-rose-200 bg-rose-50/50' : 'border-slate-200/80 bg-slate-50/60'} p-3 space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-800 truncate pr-2">${c.nome}</span>
+              <span class="${over ? 'text-rose-700' : 'text-slate-600'} tabular-nums">${pct.toFixed(0)}%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width:${Math.min(100, pct)}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
+              <span>Real: ${formatBRL(real)}</span>
+              <span>Teto: ${formatBRL(c.teto)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tetosList').innerHTML = html;
+      const badge = document.getElementById('alertCountBadge');
+      badge.textContent = `${alerts} ${alerts === 1 ? 'alerta' : 'alertas'}`;
+      badge.className = alerts > 0
+        ? 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700'
+        : 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+    }
+
+    function renderLancamentos() {
+      const selCat = document.getElementById('filterCategoria');
+      const prev = selCat.value;
+      selCat.innerHTML = '<option value="ALL">Todas as categorias</option>' +
+        CATEGORIES.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+      selCat.value = CATEGORIES.some(c => c.id === prev) ? prev : 'ALL';
+
+      const tipo = document.getElementById('filterTipo').value;
+      const cat = selCat.value;
+      const busca = (document.getElementById('filterBusca').value || '').trim().toLowerCase();
+
+      const lista = state.lancamentos.filter(l => {
+        if (Number(l.competencia) !== state.activeMonth) return false;
+        if (tipo !== 'ALL' && l.tipo !== tipo) return false;
+        if (cat !== 'ALL' && l.categoria !== cat) return false;
+        if (busca && !l.descricao.toLowerCase().includes(busca)) return false;
+        return true;
+      });
+
+      const total = lista.reduce((s, l) => s + (Number(l.valor) || 0), 0);
+      document.getElementById('lancamentosTotal').textContent = formatBRL(total);
+
+      const tbody = document.getElementById('lancamentosBody');
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Nenhum lançamento para ${MONTHS[state.activeMonth]}/2026.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(l => {
+        const cNome = CATEGORIES.find(c => c.id === l.categoria)?.nome || l.categoria;
+        const cor = l.tipo === 'receita' ? 'text-emerald-700' : l.tipo === 'investimento' ? 'text-sky-700' : 'text-slate-900';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 text-slate-600">${(l.data || '').split('-').reverse().join('/')}</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-[#1B365D] text-xs font-medium">${MONTHS[l.competencia]}/26</span></td>
+            <td class="px-3 py-2.5 font-medium text-slate-800">${l.descricao}</td>
+            <td class="px-3 py-2.5 text-slate-600">${cNome}</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs">${l.pagamento}</span></td>
+            <td class="px-3 py-2.5 text-right font-semibold ${cor}">${formatBRL(l.valor)}</td>
+            <td class="px-3 py-2.5 text-center">
+              <button type="button" onclick="removerLancamento(${l.id})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.removerLancamento = function (id) {
+      state.lancamentos = state.lancamentos.filter(l => l.id !== id);
+      renderAll();
+      showToast('Lançamento removido e conciliado.');
+    };
+
+    function renderFluxo() {
+      const tbody = document.getElementById('fluxoBody');
+      const realMapMes = getRealizadoMap(state.activeMonth);
+      const groups = [
+        { key: 'receita', label: 'RECEITAS', cls: 'bg-emerald-50 text-emerald-900' },
+        { key: 'fixo', label: 'CUSTOS FIXOS (MORADIA, ESCOLA, VEÍCULOS, SAÚDE)', cls: 'bg-slate-100 text-[#1B365D]' },
+        { key: 'variavel', label: 'CUSTOS VARIÁVEIS (MERCADO, COMBUSTÍVEL, CONTAS, LAZER)', cls: 'bg-amber-50 text-amber-900' },
+        { key: 'investimento', label: 'RESERVAS E INVESTIMENTOS', cls: 'bg-sky-50 text-sky-900' },
+      ];
+
+      let html = '';
+      groups.forEach(g => {
+        html += `<tr class="${g.cls} font-bold text-xs"><td colspan="16" class="px-3 py-2 sticky left-0">${g.label}</td></tr>`;
+        CATEGORIES.filter(c => c.grupo === g.key).forEach(cat => {
+          const vals = state.fluxo[cat.id] || rep(0);
+          const total = vals.reduce((a, b) => a + (Number(b) || 0), 0);
+          const orcMes = Number(vals[state.activeMonth]) || 0;
+          const realMes = Number(realMapMes[cat.id] || 0);
+          const desvio = realMes - orcMes;
+
+          html += `<tr class="hover:bg-slate-50/80">
+            <td class="px-3 py-1.5 font-medium text-slate-700 sticky left-0 bg-white border-r border-slate-100">${cat.nome}</td>`;
+          for (let m = 0; m < 12; m++) {
+            const hl = m === state.activeMonth ? 'bg-blue-50/70' : '';
+            html += `<td class="px-1 py-1 ${hl}">
+              <input type="number" step="10" value="${Number(vals[m]) || 0}" data-cat="${cat.id}" data-m="${m}"
+                class="fluxo-input w-20 text-right rounded-lg border border-transparent hover:border-slate-300 focus:border-[#2C5282] focus:bg-white bg-transparent px-1.5 py-1 text-xs tabular-nums focus:outline-none" />
+            </td>`;
+          }
+          const desvioCls = desvio === 0 ? 'text-slate-500' : (g.key === 'receita' ? (desvio > 0 ? 'text-emerald-700' : 'text-rose-700') : (desvio > 0 ? 'text-rose-700' : 'text-emerald-700'));
+          html += `<td class="px-3 py-1.5 text-right font-semibold text-slate-800 bg-slate-50/70">${formatBRL(total)}</td>
+            <td class="px-3 py-1.5 text-right text-slate-600 bg-slate-50/70">${formatBRL(total / 12)}</td>
+            <td class="px-3 py-1.5 text-right font-semibold ${desvioCls} bg-slate-50/70">${desvio >= 0 ? '+' : ''}${formatBRL(desvio)}</td>
+          </tr>`;
+        });
+      });
+
+      const saldos = MONTHS.map((_, m) => getMonthMetrics(m, 'orcado').saldo);
+      const saldoAno = saldos.reduce((a, b) => a + b, 0);
+      html += `<tr class="bg-[#1B365D] text-white font-bold">
+        <td class="px-3 py-2.5 sticky left-0 bg-[#1B365D]">SALDO ORÇADO</td>`;
+      saldos.forEach(s => {
+        html += `<td class="px-2 py-2.5 text-right text-xs ${s >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${Math.round(s).toLocaleString('pt-BR')}</td>`;
+      });
+      html += `<td class="px-3 py-2.5 text-right bg-[#0F2342]">${formatBRL(saldoAno)}</td>
+        <td class="px-3 py-2.5 text-right bg-[#0F2342]">${formatBRL(saldoAno / 12)}</td>
+        <td class="px-3 py-2.5 text-right bg-[#0F2342]">—</td>
+      </tr>`;
+
+      tbody.innerHTML = html;
+      tbody.querySelectorAll('.fluxo-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const cat = e.target.dataset.cat;
+          const m = Number(e.target.dataset.m);
+          state.fluxo[cat][m] = Math.max(0, Number(e.target.value) || 0);
+          renderResumo();
+          renderFluxo();
+          saveState();
+        });
+      });
+    }
+
+    function renderFinanciamentos() {
+      const rec = getMonthMetrics(state.activeMonth, 'orcado').receitas || 1;
+      document.getElementById('loansCards').innerHTML = state.financiamentos.map((f, idx) => {
+        const comp = ((f.parcela / rec) * 100).toFixed(1);
+        return `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#2C5282]">${f.sistema}</span>
+                <h3 class="text-base font-bold text-[#1B365D]">${f.nome}</h3>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 tabular-nums">${comp}% renda</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-slate-50 rounded-xl p-2.5">
+                <p class="text-[10px] text-slate-500">Parcela</p>
+                <p class="text-sm font-bold text-[#1B365D] tabular-nums">${formatBRL(f.parcela)}</p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2.5">
+                <p class="text-[10px] text-slate-500">Saldo</p>
+                <p class="text-sm font-bold text-slate-800 tabular-nums">${formatBRL(f.saldoDevedor)}</p>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2.5">
+                <p class="text-[10px] text-slate-500">Prazo</p>
+                <p class="text-sm font-bold text-slate-800 tabular-nums">${f.prazoRestante}m</p>
+              </div>
+            </div>
+            <button type="button" onclick="carregarContrato(${idx})"
+              class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+              Simular no PMT
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.carregarContrato = function (idx) {
+      const f = state.financiamentos[idx];
+      if (!f || !f.saldoDevedor) {
+        showToast('Contrato sem saldo devedor ativo.');
+        return;
+      }
+      document.getElementById('simValor').value = f.saldoDevedor;
+      document.getElementById('simTaxa').value = f.taxaAnual;
+      document.getElementById('simMeses').value = f.prazoRestante;
+      updateSimulador();
+      showToast(`Simulador carregado com ${f.nome}`);
+    };
+
+    function updateSimulador() {
+      const pv = Math.max(0, Number(document.getElementById('simValor').value) || 0);
+      const taxaAa = Math.max(0, Number(document.getElementById('simTaxa').value) || 0);
+      const n = Math.max(1, Number(document.getElementById('simMeses').value) || 1);
+      const extra = Math.max(0, Number(document.getElementById('simExtra').value) || 0);
+
+      const i = Math.pow(1 + taxaAa / 100, 1 / 12) - 1;
+      const pmt = i > 0 ? (pv * i) / (1 - Math.pow(1 + i, -n)) : pv / n;
+      const jurosBase = pmt * n - pv;
+
+      // Simulação com amortização extra mensal
+      let saldo = pv;
+      let meses = 0;
+      let jurosNovo = 0;
+      const maxIter = 1200;
+      while (saldo > 0.01 && meses < maxIter) {
+        const j = saldo * i;
+        jurosNovo += j;
+        const amort = Math.min(saldo, pmt - j + extra);
+        if (amort <= 0) { meses = n; jurosNovo = jurosBase; break; }
+        saldo -= amort;
+        meses++;
+      }
+
+      const economia = Math.max(0, jurosBase - jurosNovo);
+      document.getElementById('simPmt').textContent = formatBRL(pmt);
+      document.getElementById('simPrazoNovo').textContent = `${meses} meses`;
+      document.getElementById('simJurosBase').textContent = formatBRL(jurosBase);
+      document.getElementById('simJurosNovo').textContent = formatBRL(jurosNovo);
+      document.getElementById('simEconomiaBadge').textContent = `Economia: ${formatBRL(economia)}`;
+    }
+
+    // ==================== NAVEGAÇÃO, MODAIS & PWA ====================
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('#desktopTabs .tab-btn').forEach(btn => {
+        btn.className = btn.dataset.tab === tab
+          ? 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-400 text-white transition'
+          : 'tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-200 hover:text-white transition';
+      });
+
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        btn.className = btn.dataset.tab === tab
+          ? 'mobile-tab py-2.5 flex flex-col items-center gap-0.5 text-[#1B365D] font-semibold'
+          : 'mobile-tab py-2.5 flex flex-col items-center gap-0.5 text-slate-500';
+      });
+
+      if (tab === 'resumo') drawChartCanvas();
+    }
+
+    function openLancamentoModal() {
+      const selComp = document.getElementById('lancCompetencia');
+      selComp.innerHTML = MONTHS.map((m, i) => `<option value="${i}" ${i === state.activeMonth ? 'selected' : ''}>${m}/2026</option>`).join('');
+
+      const tipo = document.getElementById('lancTipo').value;
+      const selCat = document.getElementById('lancCategoria');
+      selCat.innerHTML = CATEGORIES.filter(c => c.grupo === tipo).map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+
+      const mStr = String(state.activeMonth + 1).padStart(2, '0');
+      document.getElementById('lancData').value = `2026-${mStr}-27`;
+      document.getElementById('modalLancamento').classList.remove('hidden');
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const lines = ['DataCompra;Competencia;Tipo;Categoria;Pagamento;Descricao;Valor'];
+      state.lancamentos.forEach(l => {
+        const cat = CATEGORIES.find(c => c.id === l.categoria)?.nome || l.categoria;
+        lines.push(`${l.data};${MONTHS[l.competencia]}/2026;${l.tipo};${cat};${l.pagamento};"${l.descricao.replace(/"/g, '""')}";${l.valor}`);
+      });
+      downloadFile(lines.join('\n'), 'lancamentos_residenciais_curitiba.csv', 'text/csv;charset=utf-8;');
+      showToast('CSV exportado.');
+    }
+
+    function setupPWA() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#1B365D"/><path d="M24 62L64 28l40 34v38a6 6 0 01-6 6H74V78H54v28H30a6 6 0 01-6-6V62z" fill="#34D399"/></svg>`;
+      const svgUrl = 'data:image/svg+xml;base64,' + btoa(svg);
+      document.getElementById('downloadSvgIcon').href = svgUrl;
+
+      const manifest = {
+        name: 'Controle Financeiro Residencial',
+        short_name: 'Finanças Casa',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#F1F5F9',
+        theme_color: '#1B365D',
+        icons: [{ src: svgUrl, sizes: '128x128', type: 'image/svg+xml' }]
+      };
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(link);
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `const CACHE='cfr-v1';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).then(() => {
+          document.getElementById('swStatusBadge').textContent = 'Service Worker ativo';
+        }).catch(() => {});
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPWA();
+
+      document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('activeMonthSelect').addEventListener('change', e => { state.activeMonth = Number(e.target.value); renderAll(); });
+
+      const setMode = m => { state.mode = m; renderAll(); };
+      document.getElementById('modeOrcado').addEventListener('click', () => setMode('orcado'));
+      document.getElementById('modeRealizado').addEventListener('click', () => setMode('realizado'));
+      document.getElementById('modeOrcadoMobile').addEventListener('click', () => setMode('orcado'));
+      document.getElementById('modeRealizadoMobile').addEventListener('click', () => setMode('realizado'));
+
+      document.getElementById('fabAdd').addEventListener('click', openLancamentoModal);
+      document.getElementById('btnAddLancamentoTab').addEventListener('click', openLancamentoModal);
+      document.getElementById('closeModalLancamento').addEventListener('click', () => document.getElementById('modalLancamento').classList.add('hidden'));
+
+      document.getElementById('lancTipo').addEventListener('change', () => {
+        const tipo = document.getElementById('lancTipo').value;
+        document.getElementById('lancCategoria').innerHTML = CATEGORIES.filter(c => c.grupo === tipo).map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+      });
+
+      document.getElementById('formLancamento').addEventListener('submit', e => {
+        e.preventDefault();
+        state.lancamentos.unshift({
+          id: Date.now(),
+          data: document.getElementById('lancData').value,
+          competencia: Number(document.getElementById('lancCompetencia').value),
+          tipo: document.getElementById('lancTipo').value,
+          categoria: document.getElementById('lancCategoria').value,
+          pagamento: document.getElementById('lancPagamento').value,
+          descricao: document.getElementById('lancDescricao').value.trim(),
+          valor: Math.max(0.01, Number(document.getElementById('lancValor').value) || 0),
+        });
+        document.getElementById('modalLancamento').classList.add('hidden');
+        e.target.reset();
+        renderAll();
+        showToast('Lançamento salvo e conciliado.');
+      });
+
+      ['filterTipo', 'filterCategoria', 'filterBusca'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderLancamentos);
+      });
+
+      document.getElementById('btnAportarReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.remove('hidden'));
+      document.getElementById('closeModalReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.add('hidden'));
+      document.getElementById('formReserva').addEventListener('submit', e => {
+        e.preventDefault();
+        const alvo = document.getElementById('reservaAlvo').value;
+        const val = Math.max(1, Number(document.getElementById('reservaValor').value) || 0);
+        state.reservas[alvo].atual += val;
+        document.getElementById('modalReserva').classList.add('hidden');
+        e.target.reset();
+        renderAll();
+        showToast('Aporte registrado na reserva.');
+      });
+
+      document.getElementById('btnReplicarMes').addEventListener('click', () => {
+        const m = state.activeMonth;
+        CATEGORIES.forEach(c => { state.fluxo[c.id] = rep(Number(state.fluxo[c.id]?.[m]) || 0); });
+        renderAll();
+        showToast(`Orçamento de ${MONTHS[m]} replicado para o ano.`);
+      });
+
+      const resetDemo = () => { state = createDefaultState(); renderAll(); showToast('Exemplos restaurados.'); };
+      document.getElementById('btnResetDemoFluxo').addEventListener('click', resetDemo);
+      document.getElementById('btnResetAll').addEventListener('click', () => { resetDemo(); document.getElementById('modalInstall').classList.add('hidden'); });
+
+      ['simValor', 'simTaxa', 'simMeses', 'simExtra'].forEach(id => document.getElementById(id).addEventListener('input', updateSimulador));
+
+      document.getElementById('btnOpenInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.remove('hidden'));
+      document.getElementById('closeModalInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.add('hidden'));
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        downloadFile(JSON.stringify(state, null, 2), 'controle_financeiro_residencial.json', 'application/json');
+        showToast('Backup JSON exportado.');
+      });
+      document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
+      document.getElementById('btnExportCsvTab').addEventListener('click', exportCSV);
+
+      document.getElementById('inputImportJson').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state = { ...createDefaultState(), ...JSON.parse(reader.result) };
+            renderAll();
+            document.getElementById('modalInstall').classList.add('hidden');
+            showToast('Backup JSON importado.');
+          } catch {
+            showToast('Arquivo JSON inválido.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('tab-resumo').classList.contains('hidden')) drawChartCanvas();
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>

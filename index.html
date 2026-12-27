@@ -91,13 +91,19 @@
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <!-- Modo Orçado / Realizado -->
         <div class="hidden sm:flex rounded-xl bg-white/10 p-0.5 border border-white/15 text-xs">
-          <button id="modeOrcado" type="button" class="mode-btn px-2.5 py-1.5 rounded-lg font-semibold bg-white text-[#1B365D] transition">Orçado</button>
-          <button id="modeRealizado" type="button" class="mode-btn px-2.5 py-1.5 rounded-lg font-medium text-white/90 hover:text-white transition">Realizado</button>
+          <button id="modeOrcado" type="button" class="mode-btn px-2.5 py-1.5 rounded-lg font-medium text-white/90 hover:text-white transition">Orçado</button>
+          <button id="modeRealizado" type="button" class="mode-btn px-2.5 py-1.5 rounded-lg font-semibold bg-white text-[#1B365D] transition">Realizado</button>
         </div>
 
-        <select id="activeMonthSelect" aria-label="Mês de competência"
-          class="bg-white/15 hover:bg-white/20 text-white text-xs sm:text-sm font-medium rounded-xl px-2.5 py-2 border border-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-300 cursor-pointer">
-        </select>
+        <!-- Seletor de Mês e Ano -->
+        <div class="flex items-center gap-1">
+          <select id="activeMonthSelect" aria-label="Mês de competência"
+            class="bg-white/15 hover:bg-white/20 text-white text-xs sm:text-sm font-medium rounded-xl px-2 py-2 border border-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-300 cursor-pointer">
+          </select>
+          <select id="activeYearSelect" aria-label="Ano de competência"
+            class="bg-white/15 hover:bg-white/20 text-white text-xs sm:text-sm font-medium rounded-xl px-2 py-2 border border-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-300 cursor-pointer">
+          </select>
+        </div>
 
         <button id="btnOpenInstall" type="button" title="PWA, Backup e Sincronização"
           class="p-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 transition active:scale-95"
@@ -136,8 +142,8 @@
     <div class="flex sm:hidden items-center justify-between bg-white rounded-2xl p-2 border border-slate-200/80 shadow-sm no-print">
       <span class="text-xs font-semibold text-slate-600 pl-2">Base do painel:</span>
       <div class="flex rounded-xl bg-slate-100 p-0.5 text-xs">
-        <button id="modeOrcadoMobile" type="button" class="mode-btn px-3 py-1.5 rounded-lg font-semibold bg-[#1B365D] text-white transition">Orçado</button>
-        <button id="modeRealizadoMobile" type="button" class="mode-btn px-3 py-1.5 rounded-lg font-medium text-slate-600 transition">Realizado</button>
+        <button id="modeOrcadoMobile" type="button" class="mode-btn px-3 py-1.5 rounded-lg font-medium text-slate-600 transition">Orçado</button>
+        <button id="modeRealizadoMobile" type="button" class="mode-btn px-3 py-1.5 rounded-lg font-semibold bg-[#1B365D] text-white transition">Realizado</button>
       </div>
     </div>
 
@@ -176,7 +182,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Diagnóstico 50 / 30 / 20</h2>
-              <p class="text-xs text-slate-500">Base: <span id="diagModeLabel" class="font-semibold text-slate-700">Orçado</span></p>
+              <p class="text-xs text-slate-500">Base: <span id="diagModeLabel" class="font-semibold text-slate-700">Realizado</span></p>
             </div>
             <span id="diagBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">—</span>
           </div>
@@ -219,7 +225,7 @@
         <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Receitas vs. Saídas (Jan–Dez)</h2>
+              <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Receitas vs. Saídas (<span id="chartYearLabel">2026</span>)</h2>
               <p class="text-xs text-slate-500">Gráfico nativo em Canvas (sem dependência externa)</p>
             </div>
             <div class="flex items-center gap-3 text-xs">
@@ -264,7 +270,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">Lançamentos Diários & Competência de Fatura</h2>
-            <p class="text-xs text-slate-500">Conciliação automática por categoria no mês de competência selecionado.</p>
+            <p class="text-xs text-slate-500">Conciliação automática por categoria no mês/ano de competência selecionado.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btnAddLancamentoTab" type="button"
@@ -321,7 +327,7 @@
       <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">Fluxo Mensal — Matriz Orçado vs. Realizado</h2>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">Fluxo Mensal (<span id="fluxoYearLabel">2026</span>) — Matriz Orçado vs. Realizado</h2>
             <p class="text-xs text-slate-500">Edite o orçamento base diretamente. A conciliação exibe Realizado e Desvio sem duplicar valores.</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -455,14 +461,17 @@
         <button id="closeModalLancamento" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
       </div>
       <form id="formLancamento" class="space-y-3">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Data da Compra</label>
             <input id="lancData" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Competência / Fatura</label>
-            <select id="lancCompetencia" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="lancCompetencia" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white"></select>
+              <select id="lancCompetenciaAno" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white"></select>
+            </div>
           </div>
         </div>
 
@@ -576,8 +585,10 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'familia_estefano_pwa_v1';
+    const STORAGE_KEY = 'familia_estefano_pwa_v2';
+    const LEGACY_STORAGE_KEY = 'familia_estefano_pwa_v1';
     const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    const YEARS = [2026, 2027, 2028, 2029];
 
     const CATEGORIES = {
       receita: ['Salário / Pró-labore', 'Renda Extra / 13º'],
@@ -594,8 +605,8 @@
       investimento: ['Reserva de Emergência', 'Viagem em Família', 'Longo Prazo']
     };
 
-    function createDefaultState() {
-      const budget = {
+    function createBaseBudgetTemplate() {
+      return {
         receita: {
           'Salário / Pró-labore': Array(12).fill(11800),
           'Renda Extra / 13º': [0,0,0,0,0,900,0,0,0,0,0,4800]
@@ -627,11 +638,21 @@
           'Longo Prazo': Array(11).fill(650).concat([1200])
         }
       };
+    }
+
+    function createDefaultState() {
+      const now = new Date();
+      const defaultYear = YEARS.includes(now.getFullYear()) ? now.getFullYear() : 2026;
+      const defaultMonth = now.getMonth();
 
       return {
-        activeMonth: 0,
-        mode: 'orcado',
-        budget,
+        activeMonth: defaultMonth,
+        activeYear: defaultYear,
+        mode: 'realizado',
+        budgetsByYear: {
+          '2026': createBaseBudgetTemplate(),
+          '2027': createBaseBudgetTemplate()
+        },
         reservas: {
           emergencia: { atual: 34500, meta: 65000 },
           viagem: { atual: 6800, meta: 18000 }
@@ -659,12 +680,12 @@
           }
         ],
         transactions: [
-          { id: 't1', date: '2026-01-05', month: 0, type: 'receita', category: 'Salário / Pró-labore', desc: 'Salário mensal', payment: 'PIX', amount: 11800 },
-          { id: 't2', date: '2026-01-05', month: 0, type: 'fixo', category: 'Financiamento Residencial', desc: 'Parcela imóvel', payment: 'Boleto', amount: 2450 },
-          { id: 't3', date: '2026-01-08', month: 0, type: 'fixo', category: 'Condomínio', desc: 'Condomínio Curitiba', payment: 'PIX', amount: 720 },
-          { id: 't4', date: '2026-01-10', month: 0, type: 'variavel', category: 'Supermercado', desc: 'Compras da semana', payment: 'Crédito', amount: 465.50 },
-          { id: 't5', date: '2026-01-12', month: 0, type: 'variavel', category: 'Combustível', desc: 'Abastecimento posto', payment: 'Débito', amount: 240.00 },
-          { id: 't6', date: '2026-01-15', month: 0, type: 'investimento', category: 'Reserva de Emergência', desc: 'Aporte CDB liquidez', payment: 'PIX', amount: 850.00 }
+          { id: 't1', date: '2026-12-05', month: 11, year: 2026, type: 'receita', category: 'Salário / Pró-labore', desc: 'Salário mensal', payment: 'PIX', amount: 11800 },
+          { id: 't2', date: '2026-12-05', month: 11, year: 2026, type: 'fixo', category: 'Financiamento Residencial', desc: 'Parcela imóvel', payment: 'Boleto', amount: 2450 },
+          { id: 't3', date: '2026-12-08', month: 11, year: 2026, type: 'fixo', category: 'Condomínio', desc: 'Condomínio Curitiba', payment: 'PIX', amount: 720 },
+          { id: 't4', date: '2026-12-10', month: 11, year: 2026, type: 'variavel', category: 'Supermercado', desc: 'Compras da semana', payment: 'Crédito', amount: 465.50 },
+          { id: 't5', date: '2026-12-12', month: 11, year: 2026, type: 'variavel', category: 'Combustível', desc: 'Abastecimento posto', payment: 'Débito', amount: 240.00 },
+          { id: 't6', date: '2026-12-15', month: 11, year: 2026, type: 'investimento', category: 'Reserva de Emergência', desc: 'Aporte CDB liquidez', payment: 'PIX', amount: 850.00 }
         ]
       };
     }
@@ -674,13 +695,41 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
-        return { ...createDefaultState(), ...parsed };
+        const base = createDefaultState();
+        const merged = { ...base, ...parsed };
+
+        // Migração automática de dados v1 (sem ano) para v2 (multi-ano)
+        if (!merged.budgetsByYear) merged.budgetsByYear = {};
+        if (parsed.budget && !merged.budgetsByYear['2026']) {
+          merged.budgetsByYear['2026'] = parsed.budget;
+        }
+        if (Array.isArray(merged.transactions)) {
+          merged.transactions = merged.transactions.map(t => ({
+            ...t,
+            year: Number(t.year || (t.date ? Number(t.date.slice(0, 4)) : 2026))
+          }));
+        }
+        if (!YEARS.includes(Number(merged.activeYear))) {
+          merged.activeYear = base.activeYear;
+        }
+        return merged;
       } catch {
         return createDefaultState();
       }
+    }
+
+    function getYearBudget(year = state.activeYear) {
+      const yKey = String(year);
+      if (!state.budgetsByYear[yKey]) {
+        const prevKey = String(Number(year) - 1);
+        state.budgetsByYear[yKey] = state.budgetsByYear[prevKey]
+          ? JSON.parse(JSON.stringify(state.budgetsByYear[prevKey]))
+          : createBaseBudgetTemplate();
+      }
+      return state.budgetsByYear[yKey];
     }
 
     function saveState() {
@@ -699,30 +748,31 @@
       showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
     }
 
-    function getActualByTypeMonth(type, monthIdx) {
+    function getActualByTypeMonth(type, monthIdx, year = state.activeYear) {
       return state.transactions
-        .filter(t => t.type === type && t.month === monthIdx)
+        .filter(t => t.type === type && Number(t.month) === monthIdx && Number(t.year) === Number(year))
         .reduce((acc, t) => acc + Number(t.amount || 0), 0);
     }
 
-    function getActualByCatMonth(type, category, monthIdx) {
+    function getActualByCatMonth(type, category, monthIdx, year = state.activeYear) {
       return state.transactions
-        .filter(t => t.type === type && t.category === category && t.month === monthIdx)
+        .filter(t => t.type === type && t.category === category && Number(t.month) === monthIdx && Number(t.year) === Number(year))
         .reduce((acc, t) => acc + Number(t.amount || 0), 0);
     }
 
-    function getBudgetByTypeMonth(type, monthIdx) {
-      const group = state.budget[type] || {};
+    function getBudgetByTypeMonth(type, monthIdx, year = state.activeYear) {
+      const yb = getYearBudget(year);
+      const group = yb[type] || {};
       return Object.values(group).reduce((acc, arr) => acc + Number(arr[monthIdx] || 0), 0);
     }
 
-    function getMonthTotals(monthIdx, mode = state.mode) {
+    function getMonthTotals(monthIdx, mode = state.mode, year = state.activeYear) {
       const types = ['receita', 'fixo', 'variavel', 'investimento'];
       const res = {};
       types.forEach(tp => {
-        const orc = getBudgetByTypeMonth(tp, monthIdx);
-        const real = getActualByTypeMonth(tp, monthIdx);
-        res[tp] = mode === 'realizado' ? (real > 0 ? real : 0) : orc;
+        const orc = getBudgetByTypeMonth(tp, monthIdx, year);
+        const real = getActualByTypeMonth(tp, monthIdx, year);
+        res[tp] = mode === 'realizado' ? real : orc;
         res[tp + '_orc'] = orc;
         res[tp + '_real'] = real;
       });
@@ -774,23 +824,25 @@
 
     function renderResumo() {
       const m = state.activeMonth;
-      const t = getMonthTotals(m, state.mode);
+      const y = state.activeYear;
+      const t = getMonthTotals(m, state.mode, y);
       const rec = t.receita || 1;
 
+      document.getElementById('chartYearLabel').textContent = String(y);
       document.getElementById('kpiReceitas').textContent = fmtBRL(t.receita);
       document.getElementById('kpiFixos').textContent = fmtBRL(t.fixo);
       document.getElementById('kpiVariaveis').textContent = fmtBRL(t.variavel);
       document.getElementById('kpiInvestimentos').textContent = fmtBRL(t.investimento);
       document.getElementById('kpiSaldo').textContent = fmtBRL(t.saldo);
 
-      document.getElementById('kpiFixosPct').textContent = `${((t.fixo / rec) * 100).toFixed(1)}% da receita`;
-      document.getElementById('kpiVariaveisPct').textContent = `${((t.variavel / rec) * 100).toFixed(1)}% da receita`;
-      document.getElementById('kpiInvestimentosPct').textContent = `${((t.investimento / rec) * 100).toFixed(1)}% da receita`;
+      document.getElementById('kpiFixosPct').textContent = `${t.receita > 0 ? ((t.fixo / rec) * 100).toFixed(1) : '0.0'}% da receita`;
+      document.getElementById('kpiVariaveisPct').textContent = `${t.receita > 0 ? ((t.variavel / rec) * 100).toFixed(1) : '0.0'}% da receita`;
+      document.getElementById('kpiInvestimentosPct').textContent = `${t.receita > 0 ? ((t.investimento / rec) * 100).toFixed(1) : '0.0'}% da receita`;
       document.getElementById('kpiSaldoStatus').textContent = t.saldo >= 0 ? 'Superávit mensal' : 'Déficit — revisar gastos';
 
-      const p50 = (t.fixo / rec) * 100;
-      const p30 = (t.variavel / rec) * 100;
-      const p20 = ((t.investimento + Math.max(0, t.saldo)) / rec) * 100;
+      const p50 = t.receita > 0 ? (t.fixo / rec) * 100 : 0;
+      const p30 = t.receita > 0 ? (t.variavel / rec) * 100 : 0;
+      const p20 = t.receita > 0 ? ((t.investimento + Math.max(0, t.saldo)) / rec) * 100 : 0;
 
       document.getElementById('diagModeLabel').textContent = state.mode === 'realizado' ? 'Realizado' : 'Orçado';
       document.getElementById('bar50Label').textContent = `${p50.toFixed(1)}%`;
@@ -803,7 +855,11 @@
 
       const badge = document.getElementById('diagBadge');
       const diagText = document.getElementById('diagText');
-      if (p50 <= 55 && p30 <= 35 && p20 >= 15) {
+      if (t.receita === 0 && t.saidas === 0) {
+        badge.textContent = 'Sem dados';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+        diagText.textContent = `Nenhum lançamento registrado em ${MONTHS[m]}/${y}. Toque no botão + para lançar ou alterne para Orçado.`;
+      } else if (p50 <= 55 && p30 <= 35 && p20 >= 15) {
         badge.textContent = 'Equilibrado';
         badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
         diagText.textContent = 'Distribuição saudável para a família. Mantenha os aportes automáticos e revise contratos anuais.';
@@ -839,11 +895,12 @@
       }).join('');
 
       // Alertas de Teto
+      const yb = getYearBudget(y);
       const tetos = [];
       ['fixo', 'variavel'].forEach(type => {
-        Object.entries(state.budget[type] || {}).forEach(([cat, arr]) => {
+        Object.entries(yb[type] || {}).forEach(([cat, arr]) => {
           const teto = Number(arr[m] || 0);
-          const real = getActualByCatMonth(type, cat, m);
+          const real = getActualByCatMonth(type, cat, m, y);
           if (teto > 0 || real > 0) {
             const pct = teto > 0 ? (real / teto) * 100 : 100;
             tetos.push({ type, cat, teto, real, pct });
@@ -892,8 +949,8 @@
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
 
-      const dataRec = MONTHS.map((_, i) => getMonthTotals(i, state.mode).receita);
-      const dataOut = MONTHS.map((_, i) => getMonthTotals(i, state.mode).saidas);
+      const dataRec = MONTHS.map((_, i) => getMonthTotals(i, state.mode, state.activeYear).receita);
+      const dataOut = MONTHS.map((_, i) => getMonthTotals(i, state.mode, state.activeYear).saidas);
       const maxVal = Math.max(1000, ...dataRec, ...dataOut) * 1.12;
 
       const pad = { top: 14, right: 12, bottom: 28, left: 48 };
@@ -939,12 +996,13 @@
 
     function renderLancamentos() {
       const m = state.activeMonth;
+      const y = state.activeYear;
       const tipo = document.getElementById('filterTipo').value;
       const cat = document.getElementById('filterCategoria').value;
       const busca = document.getElementById('filterBusca').value.trim().toLowerCase();
 
       const rows = state.transactions.filter(t => {
-        if (t.month !== m) return false;
+        if (Number(t.month) !== m || Number(t.year) !== Number(y)) return false;
         if (tipo !== 'ALL' && t.type !== tipo) return false;
         if (cat !== 'ALL' && t.category !== cat) return false;
         if (busca && !t.desc.toLowerCase().includes(busca)) return false;
@@ -956,7 +1014,7 @@
 
       const tbody = document.getElementById('lancamentosBody');
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Nenhum lançamento em ${MONTHS[m]} com os filtros atuais.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Nenhum lançamento em ${MONTHS[m]}/${y} com os filtros atuais.</td></tr>`;
         return;
       }
 
@@ -965,7 +1023,7 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2.5 text-slate-600">${t.date}</td>
-            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">${MONTHS[t.month]}</span></td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">${MONTHS[t.month]}/${t.year}</span></td>
             <td class="px-3 py-2.5 font-medium text-slate-800">${t.desc}</td>
             <td class="px-3 py-2.5 text-slate-600">${t.category}</td>
             <td class="px-3 py-2.5 text-slate-500">${t.payment}</td>
@@ -987,6 +1045,10 @@
 
     function renderFluxo() {
       const m = state.activeMonth;
+      const y = state.activeYear;
+      const yb = getYearBudget(y);
+      document.getElementById('fluxoYearLabel').textContent = String(y);
+
       const tbody = document.getElementById('fluxoBody');
       const sections = [
         { key: 'receita', label: '1. RECEITAS' },
@@ -998,11 +1060,11 @@
       let html = '';
       sections.forEach(sec => {
         html += `<tr class="bg-slate-100/90"><td colspan="16" class="px-3 py-2 text-xs font-bold text-[#1B365D] sticky left-0 bg-slate-100">${sec.label}</td></tr>`;
-        const cats = state.budget[sec.key] || {};
+        const cats = yb[sec.key] || {};
         Object.entries(cats).forEach(([cat, arr]) => {
           const totalAno = arr.reduce((a, b) => a + Number(b || 0), 0);
           const media = totalAno / 12;
-          const realMes = getActualByCatMonth(sec.key, cat, m);
+          const realMes = getActualByCatMonth(sec.key, cat, m, y);
           const desvio = realMes - Number(arr[m] || 0);
 
           html += `<tr class="hover:bg-slate-50">
@@ -1023,10 +1085,10 @@
         });
       });
 
-      const saldoRow = MONTHS.map((_, idx) => getMonthTotals(idx, 'orcado').saldo);
+      const saldoRow = MONTHS.map((_, idx) => getMonthTotals(idx, 'orcado', y).saldo);
       const saldoAno = saldoRow.reduce((a, b) => a + b, 0);
       html += `<tr class="bg-[#0F2342] text-white font-bold">
-        <td class="px-3 py-2.5 sticky left-0 bg-[#0F2342]">SALDO ORÇADO MENSAL</td>
+        <td class="px-3 py-2.5 sticky left-0 bg-[#0F2342]">SALDO ORÇADO MENSAL (${y})</td>
         ${saldoRow.map(v => `<td class="px-2 py-2.5 text-right ${v < 0 ? 'text-rose-300' : 'text-emerald-300'}">${fmtBRL(v)}</td>`).join('')}
         <td class="px-3 py-2.5 text-right text-emerald-300">${fmtBRL(saldoAno)}</td>
         <td class="px-3 py-2.5 text-right">${fmtBRL(saldoAno / 12)}</td>
@@ -1037,7 +1099,8 @@
     }
 
     function updateBudget(type, cat, monthIdx, val) {
-      state.budget[type][cat][monthIdx] = Math.max(0, Number(val || 0));
+      const yb = getYearBudget(state.activeYear);
+      yb[type][cat][monthIdx] = Math.max(0, Number(val || 0));
       saveState();
       renderResumo();
       renderFluxo();
@@ -1119,14 +1182,24 @@
       if ([...filterCat.options].some(o => o.value === prev)) filterCat.value = prev;
     }
 
-    function populateMonthSelects() {
-      const activeSel = document.getElementById('activeMonthSelect');
-      const compSel = document.getElementById('lancCompetencia');
-      const opts = MONTHS.map((m, i) => `<option value="${i}">${m}/2026</option>`).join('');
-      activeSel.innerHTML = opts;
-      compSel.innerHTML = opts;
-      activeSel.value = String(state.activeMonth);
-      compSel.value = String(state.activeMonth);
+    function populatePeriodSelects() {
+      const activeMonthSel = document.getElementById('activeMonthSelect');
+      const activeYearSel = document.getElementById('activeYearSelect');
+      const compMonthSel = document.getElementById('lancCompetencia');
+      const compYearSel = document.getElementById('lancCompetenciaAno');
+
+      const monthOpts = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+      const yearOpts = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
+
+      activeMonthSel.innerHTML = monthOpts;
+      compMonthSel.innerHTML = monthOpts;
+      activeYearSel.innerHTML = yearOpts;
+      compYearSel.innerHTML = yearOpts;
+
+      activeMonthSel.value = String(state.activeMonth);
+      compMonthSel.value = String(state.activeMonth);
+      activeYearSel.value = String(state.activeYear);
+      compYearSel.value = String(state.activeYear);
     }
 
     function renderAll() {
@@ -1140,7 +1213,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'controle-financeiro-familia-estefano.json';
+      a.download = `controle-financeiro-familia-estefano-${state.activeYear}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
       showToast('Backup JSON exportado.');
@@ -1152,7 +1225,7 @@
       state.transactions.forEach(t => {
         lines.push([
           t.date,
-          MONTHS[t.month] + '/2026',
+          `${MONTHS[t.month]}/${t.year}`,
           t.type,
           `"${t.category}"`,
           `"${t.desc.replace(/"/g,'""')}"`,
@@ -1163,7 +1236,7 @@
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'lancamentos-familia-estefano.csv';
+      a.download = `lancamentos-familia-estefano-${state.activeYear}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
       showToast('CSV exportado.');
@@ -1181,17 +1254,36 @@
       renderAll();
     });
 
+    document.getElementById('activeYearSelect').addEventListener('change', e => {
+      state.activeYear = Number(e.target.value);
+      document.getElementById('lancCompetenciaAno').value = String(state.activeYear);
+      saveState();
+      renderAll();
+    });
+
     document.getElementById('modeOrcado').addEventListener('click', () => setMode('orcado'));
     document.getElementById('modeRealizado').addEventListener('click', () => setMode('realizado'));
     document.getElementById('modeOrcadoMobile').addEventListener('click', () => setMode('orcado'));
     document.getElementById('modeRealizadoMobile').addEventListener('click', () => setMode('realizado'));
 
     const openLancModal = () => {
-      document.getElementById('lancData').value = new Date().toISOString().slice(0, 10);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      document.getElementById('lancData').value = todayIso;
       document.getElementById('lancCompetencia').value = String(state.activeMonth);
+      document.getElementById('lancCompetenciaAno').value = String(state.activeYear);
       populateCategorySelects();
       document.getElementById('modalLancamento').classList.remove('hidden');
     };
+
+    // Sincroniza competência ao mudar a data da compra
+    document.getElementById('lancData').addEventListener('change', e => {
+      const val = e.target.value;
+      if (!val || val.length < 7) return;
+      const yr = Number(val.slice(0, 4));
+      const mo = Number(val.slice(5, 7)) - 1;
+      if (mo >= 0 && mo <= 11) document.getElementById('lancCompetencia').value = String(mo);
+      if (YEARS.includes(yr)) document.getElementById('lancCompetenciaAno').value = String(yr);
+    });
 
     document.getElementById('fabAdd').addEventListener('click', openLancModal);
     document.getElementById('btnAddLancamentoTab').addEventListener('click', openLancModal);
@@ -1200,21 +1292,31 @@
 
     document.getElementById('formLancamento').addEventListener('submit', e => {
       e.preventDefault();
+      const compMonth = Number(document.getElementById('lancCompetencia').value);
+      const compYear = Number(document.getElementById('lancCompetenciaAno').value);
+
       state.transactions.unshift({
         id: 'tx_' + Date.now(),
         date: document.getElementById('lancData').value,
-        month: Number(document.getElementById('lancCompetencia').value),
+        month: compMonth,
+        year: compYear,
         type: document.getElementById('lancTipo').value,
         category: document.getElementById('lancCategoria').value,
         desc: document.getElementById('lancDescricao').value.trim(),
         payment: document.getElementById('lancPagamento').value,
         amount: Number(document.getElementById('lancValor').value)
       });
+
+      // Posiciona automaticamente no mês/ano do lançamento e exibe modo Realizado
+      state.activeMonth = compMonth;
+      state.activeYear = compYear;
       saveState();
+      populatePeriodSelects();
+
       document.getElementById('formLancamento').reset();
       document.getElementById('modalLancamento').classList.add('hidden');
-      renderAll();
-      showToast('Lançamento salvo e conciliado.');
+      setMode('realizado');
+      showToast(`Lançado em ${MONTHS[compMonth]}/${compYear} e conciliado.`);
     });
 
     document.getElementById('btnAportarReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.remove('hidden'));
@@ -1245,7 +1347,7 @@
         const parsed = JSON.parse(await file.text());
         state = { ...createDefaultState(), ...parsed };
         saveState();
-        populateMonthSelects();
+        populatePeriodSelects();
         renderAll();
         document.getElementById('modalInstall').classList.add('hidden');
         showToast('Backup JSON importado.');
@@ -1258,31 +1360,32 @@
       if (!confirm('Restaurar todos os dados locais para os exemplos iniciais?')) return;
       state = createDefaultState();
       saveState();
-      populateMonthSelects();
+      populatePeriodSelects();
       renderAll();
       document.getElementById('modalInstall').classList.add('hidden');
       showToast('Dados locais restaurados.');
     });
 
     document.getElementById('btnResetDemoFluxo').addEventListener('click', () => {
-      if (!confirm('Restaurar os valores orçados de exemplo?')) return;
-      state.budget = createDefaultState().budget;
+      if (!confirm(`Restaurar os valores orçados de exemplo para ${state.activeYear}?`)) return;
+      state.budgetsByYear[String(state.activeYear)] = createBaseBudgetTemplate();
       saveState();
       renderAll();
-      showToast('Orçamento de exemplo restaurado.');
+      showToast(`Orçamento de exemplo (${state.activeYear}) restaurado.`);
     });
 
     document.getElementById('btnReplicarMes').addEventListener('click', () => {
       const m = state.activeMonth;
+      const yb = getYearBudget(state.activeYear);
       ['receita','fixo','variavel','investimento'].forEach(tp => {
-        Object.keys(state.budget[tp] || {}).forEach(cat => {
-          const val = state.budget[tp][cat][m];
-          state.budget[tp][cat] = Array(12).fill(val);
+        Object.keys(yb[tp] || {}).forEach(cat => {
+          const val = yb[tp][cat][m];
+          yb[tp][cat] = Array(12).fill(val);
         });
       });
       saveState();
       renderAll();
-      showToast(`Valores de ${MONTHS[m]} copiados para o ano.`);
+      showToast(`Valores de ${MONTHS[m]}/${state.activeYear} copiados para o ano.`);
     });
 
     ['filterTipo','filterCategoria','filterBusca'].forEach(id => {
@@ -1297,9 +1400,9 @@
     });
 
     // Inicialização
-    populateMonthSelects();
+    populatePeriodSelects();
     populateCategorySelects();
-    setMode(state.mode || 'orcado');
+    setMode(state.mode || 'realizado');
     setActiveTab('resumo');
 
     if ('serviceWorker' in navigator) {

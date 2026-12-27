@@ -1,6 +1,6 @@
 {
-  "name": "Controle Financeiro Residencial",
-  "short_name": "Finanças Casa",
+  "name": ""Controle Financeiro Família Estefano",
+  "short_name": "Finanças Estefano",
   "description": "PWA de controle financeiro residencial com custos fixos, variáveis, financiamentos e lançamentos.",
   "start_url": "./",
   "scope": "./",

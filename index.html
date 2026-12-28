@@ -371,7 +371,7 @@
           <table class="w-full text-xs sm:text-sm border-collapse min-w-[1260px]" id="fluxoTable">
             <thead class="bg-[#1B365D] text-white sticky top-0 z-10">
               <tr>
-                <th class="text-left px-3 py-2.5 font-semibold sticky left-0 bg-[#1B365D] z-20 min-w-[225px]">Categoria</th>
+                <th class="text-left px-3 py-2.5 font-semibold sticky left-0 bg-[#1B365D] z-20 min-w-[235px]">Categoria</th>
                 <th class="text-right px-2 py-2.5 font-medium">Jan</th>
                 <th class="text-right px-2 py-2.5 font-medium">Fev</th>
                 <th class="text-right px-2 py-2.5 font-medium">Mar</th>
@@ -455,7 +455,6 @@
           </div>
         </div>
 
-        <!-- Seletor condicional de Cartão de Crédito -->
         <div id="lancCartaoWrap" class="hidden bg-sky-50/80 border border-sky-200 rounded-xl p-3">
           <label class="block text-xs font-semibold text-[#1B365D] mb-1">Cartão de Crédito</label>
           <select id="lancCartao" class="w-full rounded-xl border border-sky-300 px-3 py-2 text-sm bg-white font-medium text-slate-800">
@@ -472,7 +471,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição</label>
-            <input id="lancDescricao" type="text" required placeholder="Ex.: Mercado Festval, Escola, Posto..."
+            <input id="lancDescricao" type="text" required placeholder="Ex.: Mercado Festval, Posto, Farmácia..."
               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
@@ -579,51 +578,82 @@
     };
 
     const CATEGORIES = {
-      receita: ['Salário / Pró-labore', 'Renda Extra / 13º'],
+      receita: [
+        'Salário',
+        'Renda Extra / 13º',
+        'Rendimentos / Reembolsos'
+      ],
       fixo: [
-        'Financiamento Residencial', 'Condomínio', 'IPTU / Seguro Casa',
-        'Financiamento Veículo', 'Seguro Auto / IPVA', 'Plano de Saúde',
-        'Escola / Filhos', 'Internet / Celular', 'Academia / Assinaturas'
+        'Moradia (Financ.)',
+        'Condomínio',
+        'IPTU',
+        'Contas da Casa (Luz/Gás/Net)',
+        'Veículo (Financ./IPVA/Seguro)',
+        'Academia / Assinaturas'
       ],
       variavel: [
-        'Supermercado', 'Combustível', 'Energia / Água / Gás',
-        'Restaurantes / Lazer', 'Farmácia', 'Filhos (Fraldas/Extras)',
-        'Manutenção Carro/Casa', 'Vestuário / Pessoal'
+        'Supermercado',
+        'Restaurantes / Delivery',
+        'Transporte (Combustível/Apps)',
+        'Manutenção Casa / Carro',
+        'Farmácia / Saúde',
+        'Vestuário / Cuidados Pessoais',
+        'Lazer / Viagens'
       ],
-      investimento: ['Reserva de Emergência', 'Viagem em Família', 'Longo Prazo']
+      investimento: [
+        'Reserva de Emergência',
+        'Viagem em Família',
+        'Longo Prazo / Aposentadoria'
+      ]
+    };
+
+    const LEGACY_CATEGORY_MAP = {
+      'Salário / Pró-labore': { type: 'receita', category: 'Salário' },
+      'Financiamento Residencial': { type: 'fixo', category: 'Moradia (Financ.)' },
+      'IPTU / Seguro Casa': { type: 'fixo', category: 'IPTU' },
+      'Internet / Celular': { type: 'fixo', category: 'Contas da Casa (Luz/Gás/Net)' },
+      'Energia / Água / Gás': { type: 'fixo', category: 'Contas da Casa (Luz/Gás/Net)' },
+      'Financiamento Veículo': { type: 'fixo', category: 'Veículo (Financ./IPVA/Seguro)' },
+      'Seguro Auto / IPVA': { type: 'fixo', category: 'Veículo (Financ./IPVA/Seguro)' },
+      'Plano de Saúde': { type: 'variavel', category: 'Farmácia / Saúde' },
+      'Farmácia': { type: 'variavel', category: 'Farmácia / Saúde' },
+      'Escola / Filhos': { type: 'variavel', category: 'Lazer / Viagens' },
+      'Filhos (Fraldas/Extras)': { type: 'variavel', category: 'Supermercado' },
+      'Combustível': { type: 'variavel', category: 'Transporte (Combustível/Apps)' },
+      'Restaurantes / Lazer': { type: 'variavel', category: 'Restaurantes / Delivery' },
+      'Manutenção Carro/Casa': { type: 'variavel', category: 'Manutenção Casa / Carro' },
+      'Vestuário / Pessoal': { type: 'variavel', category: 'Vestuário / Cuidados Pessoais' },
+      'Longo Prazo': { type: 'investimento', category: 'Longo Prazo / Aposentadoria' }
     };
 
     function createBaseBudgetTemplate() {
       return {
         receita: {
-          'Salário / Pró-labore': Array(12).fill(11800),
-          'Renda Extra / 13º': [0,0,0,0,0,900,0,0,0,0,0,4800]
+          'Salário': Array(12).fill(11800),
+          'Renda Extra / 13º': [0,0,0,0,0,900,0,0,0,0,0,4800],
+          'Rendimentos / Reembolsos': Array(12).fill(0)
         },
         fixo: {
-          'Financiamento Residencial': Array(12).fill(2450),
+          'Moradia (Financ.)': Array(12).fill(2450),
           'Condomínio': Array(12).fill(720),
-          'IPTU / Seguro Casa': [210,210,210,210,210,210,210,210,210,210,0,0],
-          'Financiamento Veículo': Array(12).fill(1190),
-          'Seguro Auto / IPVA': Array(12).fill(290),
-          'Plano de Saúde': Array(12).fill(860),
-          'Escola / Filhos': Array(12).fill(980),
-          'Internet / Celular': Array(12).fill(260),
+          'IPTU': [210,210,210,210,210,210,210,210,210,210,0,0],
+          'Contas da Casa (Luz/Gás/Net)': [720,730,710,680,670,660,690,690,700,710,730,770],
+          'Veículo (Financ./IPVA/Seguro)': Array(12).fill(1480),
           'Academia / Assinaturas': Array(12).fill(190)
         },
         variavel: {
           'Supermercado': [1550,1480,1520,1500,1560,1540,1600,1520,1500,1580,1620,1900],
-          'Combustível': [620,580,640,610,630,600,720,620,630,650,640,780],
-          'Energia / Água / Gás': [460,470,450,420,410,400,430,430,440,450,470,510],
-          'Restaurantes / Lazer': [520,480,550,500,520,550,700,520,540,560,600,850],
-          'Farmácia': [220,190,230,200,240,260,220,210,200,210,200,230],
-          'Filhos (Fraldas/Extras)': [350,350,360,350,380,360,370,350,360,380,400,480],
-          'Manutenção Carro/Casa': [180,150,420,180,160,180,220,170,580,200,220,320],
-          'Vestuário / Pessoal': [280,220,320,240,360,280,260,250,270,320,420,650]
+          'Restaurantes / Delivery': [520,480,550,500,520,550,700,520,540,560,600,850],
+          'Transporte (Combustível/Apps)': [620,580,640,610,630,600,720,620,630,650,640,780],
+          'Manutenção Casa / Carro': [180,150,420,180,160,180,220,170,580,200,220,320],
+          'Farmácia / Saúde': [450,420,460,430,470,490,450,440,430,440,430,460],
+          'Vestuário / Cuidados Pessoais': [280,220,320,240,360,280,260,250,270,320,420,650],
+          'Lazer / Viagens': [350,350,360,350,380,360,550,350,360,380,450,700]
         },
         investimento: {
           'Reserva de Emergência': Array(11).fill(850).concat([1500]),
           'Viagem em Família': Array(11).fill(500).concat([1000]),
-          'Longo Prazo': Array(11).fill(650).concat([1200])
+          'Longo Prazo / Aposentadoria': Array(11).fill(650).concat([1200])
         }
       };
     }
@@ -647,11 +677,11 @@
           viagem: { atual: 6800, meta: 18000 }
         },
         transactions: [
-          { id: 't1', date: '2026-12-05', month: 11, year: 2026, type: 'receita', category: 'Salário / Pró-labore', desc: 'Salário mensal', payment: 'PIX', card: '', amount: 11800 },
-          { id: 't2', date: '2026-12-05', month: 11, year: 2026, type: 'fixo', category: 'Financiamento Residencial', desc: 'Parcela imóvel', payment: 'Boleto', card: '', amount: 2450 },
+          { id: 't1', date: '2026-12-05', month: 11, year: 2026, type: 'receita', category: 'Salário', desc: 'Salário mensal', payment: 'PIX', card: '', amount: 11800 },
+          { id: 't2', date: '2026-12-05', month: 11, year: 2026, type: 'fixo', category: 'Moradia (Financ.)', desc: 'Parcela imóvel', payment: 'Boleto', card: '', amount: 2450 },
           { id: 't3', date: '2026-12-08', month: 11, year: 2026, type: 'fixo', category: 'Condomínio', desc: 'Condomínio Curitiba', payment: 'PIX', card: '', amount: 720 },
           { id: 't4', date: '2026-12-10', month: 11, year: 2026, type: 'variavel', category: 'Supermercado', desc: 'Compras da semana', payment: 'Crédito', card: 'Cartão Leandro', amount: 465.50 },
-          { id: 't5', date: '2026-12-12', month: 11, year: 2026, type: 'variavel', category: 'Farmácia', desc: 'Farmácia / itens filhos', payment: 'Crédito', card: 'Cartão Jhenifer', amount: 185.00 },
+          { id: 't5', date: '2026-12-12', month: 11, year: 2026, type: 'variavel', category: 'Farmácia / Saúde', desc: 'Farmácia', payment: 'Crédito', card: 'Cartão Jhenifer', amount: 185.00 },
           { id: 't6', date: '2026-12-15', month: 11, year: 2026, type: 'investimento', category: 'Reserva de Emergência', desc: 'Aporte CDB liquidez', payment: 'PIX', card: '', amount: 850.00 }
         ]
       };
@@ -662,13 +692,54 @@
     let isSyncing = false;
     let hasPulledInitial = false;
 
+    function resolveCategory(type, category) {
+      if (CATEGORIES[type] && CATEGORIES[type].includes(category)) {
+        return { type, category };
+      }
+      const mapped = LEGACY_CATEGORY_MAP[category];
+      if (mapped && CATEGORIES[mapped.type]?.includes(mapped.category)) {
+        return mapped;
+      }
+      const fallbackType = CATEGORIES[type] ? type : 'variavel';
+      return { type: fallbackType, category: CATEGORIES[fallbackType][0] };
+    }
+
     function normalizeTransactions(list) {
       if (!Array.isArray(list)) return [];
-      return list.map(t => ({
-        ...t,
-        year: Number(t.year || (t.date ? Number(t.date.slice(0, 4)) : 2026)),
-        card: t.payment === 'Crédito' ? (t.card || 'Cartão Leandro') : ''
-      }));
+      return list.map(t => {
+        const resolved = resolveCategory(t.type, t.category);
+        return {
+          ...t,
+          type: resolved.type,
+          category: resolved.category,
+          year: Number(t.year || (t.date ? Number(t.date.slice(0, 4)) : 2026)),
+          card: t.payment === 'Crédito' ? (t.card || 'Cartão Leandro') : ''
+        };
+      });
+    }
+
+    function normalizeBudgetsByYear(budgetsByYear) {
+      const normalized = {};
+      Object.entries(budgetsByYear || {}).forEach(([yr, rawYearBudget]) => {
+        const fresh = {
+          receita: Object.fromEntries(CATEGORIES.receita.map(c => [c, Array(12).fill(0)])),
+          fixo: Object.fromEntries(CATEGORIES.fixo.map(c => [c, Array(12).fill(0)])),
+          variavel: Object.fromEntries(CATEGORIES.variavel.map(c => [c, Array(12).fill(0)])),
+          investimento: Object.fromEntries(CATEGORIES.investimento.map(c => [c, Array(12).fill(0)]))
+        };
+        ['receita', 'fixo', 'variavel', 'investimento'].forEach(tp => {
+          Object.entries(rawYearBudget?.[tp] || {}).forEach(([cat, arr]) => {
+            const resolved = resolveCategory(tp, cat);
+            const target = fresh[resolved.type][resolved.category];
+            if (!target || !Array.isArray(arr)) return;
+            for (let i = 0; i < 12; i++) {
+              target[i] += Number(arr[i] || 0);
+            }
+          });
+        });
+        normalized[yr] = fresh;
+      });
+      return normalized;
     }
 
     function loadState() {
@@ -680,6 +751,7 @@
         const merged = { ...base, ...parsed };
         if (!merged.budgetsByYear) merged.budgetsByYear = {};
         if (parsed.budget && !merged.budgetsByYear['2026']) merged.budgetsByYear['2026'] = parsed.budget;
+        merged.budgetsByYear = normalizeBudgetsByYear(merged.budgetsByYear);
         merged.transactions = normalizeTransactions(merged.transactions);
         if (!YEARS.includes(Number(merged.activeYear))) merged.activeYear = base.activeYear;
         return merged;
@@ -765,6 +837,7 @@
         const remoteTime = Date.parse(remote.updated_at || 0);
         if (remoteTime > localTime && remote.payload) {
           state = { ...createDefaultState(), ...remote.payload, updatedAt: remote.updated_at };
+          state.budgetsByYear = normalizeBudgetsByYear(state.budgetsByYear);
           state.transactions = normalizeTransactions(state.transactions);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           populatePeriodSelects();
@@ -1456,9 +1529,11 @@
       if (!file) return;
       try {
         state = { ...createDefaultState(), ...JSON.parse(await file.text()) };
+        state.budgetsByYear = normalizeBudgetsByYear(state.budgetsByYear);
         state.transactions = normalizeTransactions(state.transactions);
         saveState();
         populatePeriodSelects();
+        populateCategorySelects();
         renderAll();
         document.getElementById('modalInstall').classList.add('hidden');
         showToast('Backup JSON importado.');
@@ -1472,6 +1547,7 @@
       state = createDefaultState();
       saveState();
       populatePeriodSelects();
+      populateCategorySelects();
       renderAll();
       document.getElementById('modalInstall').classList.add('hidden');
       showToast('Dados locais restaurados.');

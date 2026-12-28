@@ -550,7 +550,7 @@
     </div>
   </div>
 
-  <!-- Modal: PWA, Backup JSON/CSV e Hospedagem HTTPS -->
+  <!-- Modal: PWA, Backup JSON/CSV e Sincronização -->
   <div id="modalInstall" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -566,6 +566,11 @@
           <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
         </label>
       </div>
+
+      <button id="btnSyncNow" type="button"
+        class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition">
+        Sincronizar agora com a nuvem
+      </button>
 
       <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-700 space-y-1.5">
         <p class="font-bold text-[#1B365D]">Instalação na Tela Inicial (HTTPS obrigatório)</p>
@@ -702,6 +707,7 @@
     let state = loadState();
     let currentTab = 'resumo';
     let isSyncing = false;
+    let hasPulledInitial = false;
 
     function loadState() {
       try {
@@ -753,10 +759,10 @@
       el.textContent = label;
     }
 
-    function saveState() {
+    function saveState({ syncCloud = true } = {}) {
       state.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      pushCloudState();
+      if (syncCloud) pushCloudState();
     }
 
     function hasSupabaseCreds() {
@@ -803,6 +809,7 @@
       }
       if (isSyncing) return;
       isSyncing = true;
+      if (!silent) setSyncStatus('Sincronizando...', 'amber');
       try {
         const res = await fetch(
           `${SYNC_CONFIG.url}/rest/v1/family_finance_state?family_id=eq.${encodeURIComponent(SYNC_CONFIG.familyId)}&select=payload,updated_at`,
@@ -816,7 +823,9 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rows = await res.json();
         if (!Array.isArray(rows) || !rows.length) {
+          hasPulledInitial = true;
           setSyncStatus('Nuvem pronta', 'emerald');
+          if (!silent) showToast('Nuvem pronta (sem registro anterior).');
           return;
         }
 
@@ -829,12 +838,17 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           populatePeriodSelects();
           populateCategorySelects();
-          setMode(state.mode || 'realizado');
+          applyModeStyles(state.mode || 'realizado');
+          renderAll();
           if (!silent) showToast('Atualizado automaticamente da nuvem.');
+        } else if (!hasPulledInitial && localTime > remoteTime) {
+          await pushCloudState();
         }
+        hasPulledInitial = true;
         setSyncStatus('Sincronizado', 'emerald');
       } catch (_) {
         setSyncStatus('Erro na nuvem', 'rose');
+        if (!silent) showToast('Falha ao sincronizar com a nuvem.');
       } finally {
         isSyncing = false;
       }
@@ -905,9 +919,7 @@
       if (tabName === 'resumo') drawChart();
     }
 
-    function setMode(mode) {
-      state.mode = mode;
-      saveState();
+    function applyModeStyles(mode) {
       const isOrc = mode === 'orcado';
       ['modeOrcado', 'modeOrcadoMobile'].forEach(id => {
         const el = document.getElementById(id);
@@ -923,6 +935,12 @@
           ? 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold bg-white sm:bg-[#1B365D] text-[#1B365D] sm:text-white transition'
           : 'mode-btn px-2.5 sm:px-3 py-1.5 rounded-lg font-medium text-white/90 sm:text-slate-600 transition';
       });
+    }
+
+    function setMode(mode, { persist = true } = {}) {
+      state.mode = mode;
+      if (persist) saveState();
+      applyModeStyles(mode);
       renderAll();
     }
 
@@ -1438,6 +1456,7 @@
     document.getElementById('btnExportJson').addEventListener('click', exportJson);
     document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
     document.getElementById('btnExportCsvTab').addEventListener('click', exportCsv);
+    document.getElementById('btnSyncNow').addEventListener('click', () => pullCloudState(false));
     document.getElementById('btnPrint').addEventListener('click', () => window.print());
 
     document.getElementById('inputImportJson').addEventListener('change', async e => {
@@ -1508,10 +1527,11 @@
       if (document.visibilityState === 'visible') pullCloudState(true);
     });
 
-    // Inicialização
+    // Inicialização sem sobrescrever carimbo local antes do pull inicial
     populatePeriodSelects();
     populateCategorySelects();
-    setMode(state.mode || 'realizado');
+    applyModeStyles(state.mode || 'realizado');
+    renderAll();
     setActiveTab('resumo');
 
     if ('serviceWorker' in navigator) {

@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Finanças Estefano" />
-  <meta name="description" content="PWA de controle financeiro Família Estefano: Resumo 50/30/20, Lançamentos Diários, Cartões de Crédito (Leandro e Jhenifer) e Fluxo Mensal Orçado vs. Realizado." />
+  <meta name="description" content="PWA de controle financeiro Família Estefano: Resumo 50/30/20, Lançamentos Diários, Cartões de Crédito e Fluxo Mensal Orçado vs. Realizado." />
   <title>Controle Financeiro Família Estefano</title>
 
   <link rel="manifest" href="./manifest.json" />
@@ -233,7 +233,7 @@
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Alertas de Teto por Categoria</h2>
-              <p class="text-xs text-slate-500">Realizado (inclui faturas no mês de competência) vs. Teto mensal</p>
+              <p class="text-xs text-slate-500">Realizado (inclui faturas e parcelas no mês de competência) vs. Teto mensal</p>
             </div>
             <span id="alertCountBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 alertas</span>
           </div>
@@ -302,7 +302,47 @@
 
     <!-- ==================== ABA 3: CARTÕES DE CRÉDITO ==================== -->
     <section id="tab-cartoes" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="cardsSummaryGrid"></div>
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-[#1B365D]">Cadastro de Cartões & Datas de Fechamento</h2>
+            <p class="text-xs text-slate-500">Compras após o fechamento entram na fatura seguinte; parcelamentos são distribuídos mês a mês automaticamente.</p>
+          </div>
+        </div>
+
+        <form id="formCadastroCartao" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+          <input type="hidden" id="editCardId" value="" />
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nome do Cartão</label>
+            <input id="cardNomeInput" type="text" required placeholder="Ex.: Cartão Leandro, Nubank, XP..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Dia Fechamento</label>
+            <input id="cardFechamentoInput" type="number" min="1" max="31" required placeholder="7"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white tabular-nums" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Dia Vencimento</label>
+            <input id="cardVencimentoInput" type="number" min="1" max="31" placeholder="15"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white tabular-nums" />
+          </div>
+          <div class="sm:col-span-3 flex gap-2">
+            <button id="btnSalvarCartao" type="submit"
+              class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">
+              + Cadastrar Cartão
+            </button>
+            <button id="btnCancelarEdicaoCartao" type="button"
+              class="hidden py-2 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">
+              Cancelar
+            </button>
+          </div>
+        </form>
+
+        <div id="registeredCardsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="cardsSummaryGrid"></div>
 
       <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -313,8 +353,6 @@
           <div class="flex flex-wrap items-center gap-2">
             <select id="filterCartaoSelect" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white">
               <option value="ALL">Todos os cartões</option>
-              <option value="Cartão Leandro">Cartão Leandro</option>
-              <option value="Cartão Jhenifer">Cartão Jhenifer</option>
             </select>
             <button id="btnAddCredito" type="button"
               class="px-4 py-2 rounded-xl bg-[#1B365D] hover:bg-[#2C5282] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
@@ -413,7 +451,7 @@
 
   <!-- Modal / Bottom-Sheet: Novo Lançamento -->
   <div id="modalLancamento" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="sheet-enter bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4">
+    <div class="sheet-enter bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-[#1B365D]">Novo Lançamento Rápido</h3>
         <button id="closeModalLancamento" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
@@ -425,7 +463,7 @@
             <input id="lancData" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Competência / Fatura</label>
+            <label id="lancCompetenciaLabel" class="block text-xs font-semibold text-slate-600 mb-1">Competência / 1ª Fatura</label>
             <div class="grid grid-cols-2 gap-1.5">
               <select id="lancCompetencia" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white"></select>
               <select id="lancCompetenciaAno" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white"></select>
@@ -455,12 +493,21 @@
           </div>
         </div>
 
-        <div id="lancCartaoWrap" class="hidden bg-sky-50/80 border border-sky-200 rounded-xl p-3">
-          <label class="block text-xs font-semibold text-[#1B365D] mb-1">Cartão de Crédito</label>
-          <select id="lancCartao" class="w-full rounded-xl border border-sky-300 px-3 py-2 text-sm bg-white font-medium text-slate-800">
-            <option value="Cartão Leandro">Cartão Leandro</option>
-            <option value="Cartão Jhenifer">Cartão Jhenifer</option>
-          </select>
+        <div id="lancCartaoWrap" class="hidden bg-sky-50/80 border border-sky-200 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold text-[#1B365D]">Cartão & Parcelamento</label>
+            <button id="btnManageCardsFromModal" type="button" class="text-[11px] font-semibold text-[#2C5282] hover:underline">+ Gerenciar cartões</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="sm:col-span-2">
+              <select id="lancCartao" class="w-full rounded-xl border border-sky-300 px-3 py-2 text-sm bg-white font-medium text-slate-800"></select>
+            </div>
+            <div>
+              <select id="lancParcelas" aria-label="Número de parcelas" class="w-full rounded-xl border border-sky-300 px-2.5 py-2 text-sm bg-white font-semibold text-[#1B365D] tabular-nums">
+              </select>
+            </div>
+          </div>
+          <p id="lancCartaoRuleHint" class="text-[11px] text-sky-900/90 leading-snug"></p>
         </div>
 
         <div>
@@ -471,11 +518,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição</label>
-            <input id="lancDescricao" type="text" required placeholder="Ex.: Mercado Festval, Posto, Farmácia..."
+            <input id="lancDescricao" type="text" required placeholder="Ex.: Mercado Festval, Tênis, Eletrodoméstico..."
               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Valor (R$)</label>
+            <label id="lancValorLabel" class="block text-xs font-semibold text-slate-600 mb-1">Valor Total (R$)</label>
             <input id="lancValor" type="number" step="0.01" min="0.01" required placeholder="0,00"
               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums" />
           </div>
@@ -559,8 +606,12 @@
     const STORAGE_KEY = 'familia_estefano_pwa_v2';
     const LEGACY_STORAGE_KEY = 'familia_estefano_pwa_v1';
     const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-    const YEARS = [2026, 2027, 2028, 2029];
-    const CREDIT_CARDS = ['Cartão Leandro', 'Cartão Jhenifer'];
+    const YEARS = [2026, 2027, 2028, 2029, 2030];
+
+    const DEFAULT_CARDS = [
+      { id: 'card_leandro', name: 'Cartão Leandro', closingDay: 7, dueDay: 15 },
+      { id: 'card_jhenifer', name: 'Cartão Jhenifer', closingDay: 20, dueDay: 28 }
+    ];
 
     const TYPE_LABELS = {
       receita: 'Receita',
@@ -668,6 +719,7 @@
         activeMonth: defaultMonth,
         activeYear: defaultYear,
         mode: 'realizado',
+        cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
         budgetsByYear: {
           '2026': createBaseBudgetTemplate(),
           '2027': createBaseBudgetTemplate()
@@ -680,7 +732,7 @@
           { id: 't1', date: '2026-12-05', month: 11, year: 2026, type: 'receita', category: 'Salário', desc: 'Salário mensal', payment: 'PIX', card: '', amount: 11800 },
           { id: 't2', date: '2026-12-05', month: 11, year: 2026, type: 'fixo', category: 'Moradia (Financ.)', desc: 'Parcela imóvel', payment: 'Boleto', card: '', amount: 2450 },
           { id: 't3', date: '2026-12-08', month: 11, year: 2026, type: 'fixo', category: 'Condomínio', desc: 'Condomínio Curitiba', payment: 'PIX', card: '', amount: 720 },
-          { id: 't4', date: '2026-12-10', month: 11, year: 2026, type: 'variavel', category: 'Supermercado', desc: 'Compras da semana', payment: 'Crédito', card: 'Cartão Leandro', amount: 465.50 },
+          { id: 't4', date: '2026-12-06', month: 11, year: 2026, type: 'variavel', category: 'Supermercado', desc: 'Compras da semana', payment: 'Crédito', card: 'Cartão Leandro', amount: 465.50 },
           { id: 't5', date: '2026-12-12', month: 11, year: 2026, type: 'variavel', category: 'Farmácia / Saúde', desc: 'Farmácia', payment: 'Crédito', card: 'Cartão Jhenifer', amount: 185.00 },
           { id: 't6', date: '2026-12-15', month: 11, year: 2026, type: 'investimento', category: 'Reserva de Emergência', desc: 'Aporte CDB liquidez', payment: 'PIX', card: '', amount: 850.00 }
         ]
@@ -691,6 +743,83 @@
     let currentTab = 'resumo';
     let isSyncing = false;
     let hasPulledInitial = false;
+
+    function normalizeCards(cards, transactions = []) {
+      const list = Array.isArray(cards) && cards.length
+        ? cards.map((c, idx) => ({
+            id: c.id || 'card_' + idx + '_' + Date.now(),
+            name: String(c.name || '').trim() || `Cartão ${idx + 1}`,
+            closingDay: Math.min(31, Math.max(1, Number(c.closingDay || 7))),
+            dueDay: c.dueDay ? Math.min(31, Math.max(1, Number(c.dueDay))) : null
+          }))
+        : JSON.parse(JSON.stringify(DEFAULT_CARDS));
+
+      const knownNames = new Set(list.map(c => c.name));
+      (transactions || []).forEach(t => {
+        if (t.payment === 'Crédito' && t.card && !knownNames.has(t.card)) {
+          knownNames.add(t.card);
+          list.push({ id: 'card_legacy_' + knownNames.size, name: t.card, closingDay: 7, dueDay: null });
+        }
+      });
+      return list;
+    }
+
+    function getCardByName(name) {
+      return (state.cards || []).find(c => c.name === name) || (state.cards || [])[0] || DEFAULT_CARDS[0];
+    }
+
+    function addMonths(monthIdx, year, offset) {
+      const total = year * 12 + monthIdx + offset;
+      return {
+        month: ((total % 12) + 12) % 12,
+        year: Math.floor(total / 12)
+      };
+    }
+
+    function computeStatementPeriod(dateStr, payment, cardName) {
+      if (!dateStr || dateStr.length < 10) {
+        return { month: state.activeMonth, year: state.activeYear, shifted: false, closingDay: null };
+      }
+      const yr = Number(dateStr.slice(0, 4));
+      const mo = Number(dateStr.slice(5, 7)) - 1;
+      const day = Number(dateStr.slice(8, 10));
+
+      if (payment !== 'Crédito') {
+        return {
+          month: mo >= 0 && mo <= 11 ? mo : state.activeMonth,
+          year: YEARS.includes(yr) ? yr : state.activeYear,
+          shifted: false,
+          closingDay: null
+        };
+      }
+
+      const cardObj = getCardByName(cardName);
+      const closingDay = Number(cardObj?.closingDay || 7);
+      let targetMonth = mo;
+      let targetYear = yr;
+      let shifted = false;
+
+      if (day > closingDay) {
+        shifted = true;
+        targetMonth += 1;
+        if (targetMonth > 11) {
+          targetMonth = 0;
+          targetYear += 1;
+        }
+      }
+
+      return { month: targetMonth, year: targetYear, shifted, closingDay };
+    }
+
+    function splitInstallmentAmounts(totalAmount, count) {
+      const totalCents = Math.round(Number(totalAmount || 0) * 100);
+      const baseCents = Math.floor(totalCents / count);
+      const remainder = totalCents - baseCents * count;
+      return Array.from({ length: count }, (_, idx) => {
+        const cents = idx === count - 1 ? baseCents + remainder : baseCents;
+        return Number((cents / 100).toFixed(2));
+      });
+    }
 
     function resolveCategory(type, category) {
       if (CATEGORIES[type] && CATEGORIES[type].includes(category)) {
@@ -704,8 +833,9 @@
       return { type: fallbackType, category: CATEGORIES[fallbackType][0] };
     }
 
-    function normalizeTransactions(list) {
+    function normalizeTransactions(list, cards) {
       if (!Array.isArray(list)) return [];
+      const fallbackCard = (cards && cards[0]?.name) || 'Cartão Leandro';
       return list.map(t => {
         const resolved = resolveCategory(t.type, t.category);
         return {
@@ -713,7 +843,7 @@
           type: resolved.type,
           category: resolved.category,
           year: Number(t.year || (t.date ? Number(t.date.slice(0, 4)) : 2026)),
-          card: t.payment === 'Crédito' ? (t.card || 'Cartão Leandro') : ''
+          card: t.payment === 'Crédito' ? (t.card || fallbackCard) : ''
         };
       });
     }
@@ -751,9 +881,9 @@
         const merged = { ...base, ...parsed };
         if (!merged.budgetsByYear) merged.budgetsByYear = {};
         if (parsed.budget && !merged.budgetsByYear['2026']) merged.budgetsByYear['2026'] = parsed.budget;
+        merged.cards = normalizeCards(merged.cards, merged.transactions);
         merged.budgetsByYear = normalizeBudgetsByYear(merged.budgetsByYear);
-        merged.transactions = normalizeTransactions(merged.transactions);
-        if (!YEARS.includes(Number(merged.activeYear))) merged.activeYear = base.activeYear;
+        merged.transactions = normalizeTransactions(merged.transactions, merged.cards);
         return merged;
       } catch {
         return createDefaultState();
@@ -837,10 +967,12 @@
         const remoteTime = Date.parse(remote.updated_at || 0);
         if (remoteTime > localTime && remote.payload) {
           state = { ...createDefaultState(), ...remote.payload, updatedAt: remote.updated_at };
+          state.cards = normalizeCards(state.cards, state.transactions);
           state.budgetsByYear = normalizeBudgetsByYear(state.budgetsByYear);
-          state.transactions = normalizeTransactions(state.transactions);
+          state.transactions = normalizeTransactions(state.transactions, state.cards);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           populatePeriodSelects();
+          populateCardSelects();
           populateCategorySelects();
           applyModeStyles(state.mode || 'realizado');
           renderAll();
@@ -867,7 +999,7 @@
       document.getElementById('toastText').textContent = msg;
       toast.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2800);
     }
 
     function getActualByTypeMonth(type, monthIdx, year = state.activeYear) {
@@ -1107,10 +1239,30 @@
 
     function formatPaymentLabel(t) {
       if (t.payment === 'Crédito') {
-        const cardName = t.card || 'Cartão Leandro';
+        const cardName = t.card || (state.cards[0]?.name || 'Cartão Leandro');
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-xs font-medium">Crédito • ${cardName}</span>`;
       }
       return t.payment;
+    }
+
+    function renderDescWithInstallmentBadge(t) {
+      if (t.installmentTotal > 1) {
+        return `${t.desc} <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">${t.installmentIndex}/${t.installmentTotal}</span>`;
+      }
+      return t.desc;
+    }
+
+    function renderActionCell(t) {
+      if (t.installmentGroupId && t.installmentTotal > 1) {
+        return `
+          <div class="inline-flex items-center gap-2">
+            <button type="button" data-del-tx="${t.id}" class="btn-del-tx text-rose-600 hover:underline text-xs font-semibold" title="Excluir apenas esta parcela">Parcela</button>
+            <span class="text-slate-300">|</span>
+            <button type="button" data-del-group="${t.installmentGroupId}" class="btn-del-group text-rose-700 hover:underline text-xs font-semibold" title="Excluir todas as ${t.installmentTotal} parcelas">Todas (${t.installmentTotal})</button>
+          </div>
+        `;
+      }
+      return `<button type="button" data-del-tx="${t.id}" class="btn-del-tx text-rose-600 hover:underline text-xs font-semibold">Excluir</button>`;
     }
 
     function renderLancamentos() {
@@ -1141,23 +1293,71 @@
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2.5 text-slate-600">${t.date}</td>
             <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">${MONTHS[t.month]}/${t.year}</span></td>
-            <td class="px-3 py-2.5 font-medium text-slate-800">${t.desc}</td>
+            <td class="px-3 py-2.5 font-medium text-slate-800">${renderDescWithInstallmentBadge(t)}</td>
             <td class="px-3 py-2.5 text-slate-600">${t.category}</td>
             <td class="px-3 py-2.5 text-slate-500">${formatPaymentLabel(t)}</td>
             <td class="px-3 py-2.5 text-right font-semibold ${isRec ? 'text-emerald-700' : 'text-slate-900'}">${isRec ? '+' : ''}${fmtBRL(t.amount)}</td>
-            <td class="px-3 py-2.5 text-center">
-              <button type="button" data-del-tx="${t.id}" class="btn-del-tx text-rose-600 hover:underline text-xs font-semibold">Excluir</button>
-            </td>
+            <td class="px-3 py-2.5 text-center">${renderActionCell(t)}</td>
           </tr>
         `;
       }).join('');
     }
 
+    function populateCardSelects() {
+      const cards = state.cards || [];
+      const lancCard = document.getElementById('lancCartao');
+      const prevLanc = lancCard.value;
+      lancCard.innerHTML = cards.map(c =>
+        `<option value="${c.name}">${c.name} (fecha dia ${String(c.closingDay).padStart(2, '0')})</option>`
+      ).join('');
+      if (cards.some(c => c.name === prevLanc)) lancCard.value = prevLanc;
+
+      const filterCard = document.getElementById('filterCartaoSelect');
+      const prevFilter = filterCard.value;
+      filterCard.innerHTML = `<option value="ALL">Todos os cartões</option>` + cards.map(c =>
+        `<option value="${c.name}">${c.name}</option>`
+      ).join('');
+      filterCard.value = [...filterCard.options].some(o => o.value === prevFilter) ? prevFilter : 'ALL';
+    }
+
+    function populateInstallmentSelect() {
+      const sel = document.getElementById('lancParcelas');
+      if (sel.options.length) return;
+      sel.innerHTML = Array.from({ length: 24 }, (_, i) => {
+        const n = i + 1;
+        return `<option value="${n}">${n === 1 ? '1x (À vista)' : `${n}x`}</option>`;
+      }).join('');
+    }
+
+    function resetCardForm() {
+      document.getElementById('editCardId').value = '';
+      document.getElementById('formCadastroCartao').reset();
+      document.getElementById('btnSalvarCartao').textContent = '+ Cadastrar Cartão';
+      document.getElementById('btnCancelarEdicaoCartao').classList.add('hidden');
+    }
+
     function renderCartoes() {
       const m = state.activeMonth;
       const y = state.activeYear;
+      const cards = state.cards || [];
       const filterCard = document.getElementById('filterCartaoSelect').value;
       document.getElementById('cartoesPeriodLabel').textContent = `${MONTHS[m]}/${y}`;
+
+      document.getElementById('registeredCardsList').innerHTML = cards.map(c => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white">
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-bold text-[#1B365D] truncate">${c.name}</p>
+            <p class="text-[11px] text-slate-500">
+              Fechamento: <strong class="text-slate-700">dia ${String(c.closingDay).padStart(2, '0')}</strong>
+              ${c.dueDay ? ` • Venc.: <strong class="text-slate-700">dia ${String(c.dueDay).padStart(2, '0')}</strong>` : ''}
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-edit-card="${c.id}" class="btn-edit-card text-xs font-semibold text-[#2C5282] hover:underline">Editar</button>
+            ${cards.length > 1 ? `<button type="button" data-del-card="${c.id}" class="btn-del-card text-xs font-semibold text-rose-600 hover:underline">Excluir</button>` : ''}
+          </div>
+        </div>
+      `).join('');
 
       const periodCreditTx = state.transactions.filter(t =>
         Number(t.month) === m &&
@@ -1166,24 +1366,29 @@
       );
 
       const totalsByCard = {};
-      CREDIT_CARDS.forEach(c => { totalsByCard[c] = 0; });
+      cards.forEach(c => { totalsByCard[c.name] = 0; });
       periodCreditTx.forEach(t => {
-        const c = t.card || 'Cartão Leandro';
-        totalsByCard[c] = (totalsByCard[c] || 0) + Number(t.amount || 0);
+        const cName = t.card || (cards[0]?.name || 'Cartão Leandro');
+        totalsByCard[cName] = (totalsByCard[cName] || 0) + Number(t.amount || 0);
       });
       const totalGeral = Object.values(totalsByCard).reduce((a, b) => a + b, 0);
 
-      document.getElementById('cardsSummaryGrid').innerHTML = `
-        <div class="bg-gradient-to-br from-[#0F2342] to-[#1B365D] text-white rounded-2xl p-4 sm:p-5 shadow-sm">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-200">Cartão Leandro</p>
-          <p class="mt-1 text-xl sm:text-2xl font-bold tabular-nums">${fmtBRL(totalsByCard['Cartão Leandro'] || 0)}</p>
-          <p class="text-xs text-slate-300 mt-1">${totalGeral > 0 ? (((totalsByCard['Cartão Leandro'] || 0) / totalGeral) * 100).toFixed(0) : 0}% do total no crédito</p>
-        </div>
-        <div class="bg-gradient-to-br from-[#1B365D] to-[#2C5282] text-white rounded-2xl p-4 sm:p-5 shadow-sm">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-200">Cartão Jhenifer</p>
-          <p class="mt-1 text-xl sm:text-2xl font-bold tabular-nums">${fmtBRL(totalsByCard['Cartão Jhenifer'] || 0)}</p>
-          <p class="text-xs text-slate-300 mt-1">${totalGeral > 0 ? (((totalsByCard['Cartão Jhenifer'] || 0) / totalGeral) * 100).toFixed(0) : 0}% do total no crédito</p>
-        </div>
+      const cardKpisHtml = cards.map((c, idx) => {
+        const val = totalsByCard[c.name] || 0;
+        const grad = idx % 2 === 0 ? 'from-[#0F2342] to-[#1B365D]' : 'from-[#1B365D] to-[#2C5282]';
+        return `
+          <div class="bg-gradient-to-br ${grad} text-white rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-200 truncate">${c.name}</p>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-slate-100 shrink-0">Fecha dia ${String(c.closingDay).padStart(2, '0')}</span>
+            </div>
+            <p class="mt-1 text-xl sm:text-2xl font-bold tabular-nums">${fmtBRL(val)}</p>
+            <p class="text-xs text-slate-300 mt-1">${totalGeral > 0 ? ((val / totalGeral) * 100).toFixed(0) : 0}% do total no crédito</p>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cardsSummaryGrid').innerHTML = cardKpisHtml + `
         <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Faturas (${MONTHS[m]}/${y})</p>
           <p class="mt-1 text-xl sm:text-2xl font-bold text-[#1B365D] tabular-nums">${fmtBRL(totalGeral)}</p>
@@ -1191,9 +1396,10 @@
         </div>
       `;
 
-      const cardsToShow = filterCard === 'ALL' ? CREDIT_CARDS : [filterCard];
-      document.getElementById('cartoesByCardContainer').innerHTML = cardsToShow.map(cardName => {
-        const cardTxs = periodCreditTx.filter(t => (t.card || 'Cartão Leandro') === cardName);
+      const cardsToShow = filterCard === 'ALL' ? cards : cards.filter(c => c.name === filterCard);
+      document.getElementById('cartoesByCardContainer').innerHTML = cardsToShow.map(cardObj => {
+        const cardName = cardObj.name;
+        const cardTxs = periodCreditTx.filter(t => (t.card || (cards[0]?.name || 'Cartão Leandro')) === cardName);
         const cardTotal = cardTxs.reduce((acc, t) => acc + Number(t.amount || 0), 0);
 
         const byType = {};
@@ -1216,7 +1422,7 @@
             <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
               <div>
                 <h3 class="text-sm sm:text-base font-bold text-[#1B365D]">${cardName}</h3>
-                <p class="text-xs text-slate-500">${cardTxs.length} lançamento(s) em ${MONTHS[m]}/${y}</p>
+                <p class="text-xs text-slate-500">Fecha dia ${String(cardObj.closingDay).padStart(2, '0')} • ${cardTxs.length} lançamento(s) em ${MONTHS[m]}/${y}</p>
               </div>
               <span class="text-base font-bold text-[#1B365D] tabular-nums">${fmtBRL(cardTotal)}</span>
             </div>
@@ -1248,7 +1454,7 @@
         `;
       }).join('');
 
-      const filteredRows = periodCreditTx.filter(t => filterCard === 'ALL' || (t.card || 'Cartão Leandro') === filterCard);
+      const filteredRows = periodCreditTx.filter(t => filterCard === 'ALL' || (t.card || (cards[0]?.name || 'Cartão Leandro')) === filterCard);
       const detailBody = document.getElementById('cartoesDetailBody');
       if (!filteredRows.length) {
         detailBody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Nenhuma despesa no cartão de crédito em ${MONTHS[m]}/${y}.</td></tr>`;
@@ -1258,14 +1464,12 @@
       detailBody.innerHTML = filteredRows.map(t => `
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-2.5 text-slate-600">${t.date}</td>
-          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold">${t.card || 'Cartão Leandro'}</span></td>
+          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold">${t.card || (cards[0]?.name || 'Cartão Leandro')}</span></td>
           <td class="px-3 py-2.5 text-slate-600">${TYPE_LABELS[t.type] || t.type}</td>
           <td class="px-3 py-2.5 text-slate-700 font-medium">${t.category}</td>
-          <td class="px-3 py-2.5 text-slate-800">${t.desc}</td>
+          <td class="px-3 py-2.5 text-slate-800">${renderDescWithInstallmentBadge(t)}</td>
           <td class="px-3 py-2.5 text-right font-semibold text-slate-900">${fmtBRL(t.amount)}</td>
-          <td class="px-3 py-2.5 text-center">
-            <button type="button" data-del-tx="${t.id}" class="btn-del-tx text-rose-600 hover:underline text-xs font-semibold">Excluir</button>
-          </td>
+          <td class="px-3 py-2.5 text-center">${renderActionCell(t)}</td>
         </tr>
       `).join('');
     }
@@ -1275,6 +1479,15 @@
       saveState();
       renderAll();
       showToast('Lançamento removido.');
+    }
+
+    function deleteInstallmentGroup(groupId) {
+      const count = state.transactions.filter(t => t.installmentGroupId === groupId).length;
+      if (!confirm(`Remover todas as ${count} parcelas desta compra?`)) return;
+      state.transactions = state.transactions.filter(t => t.installmentGroupId !== groupId);
+      saveState();
+      renderAll();
+      showToast(`${count} parcelas removidas.`);
     }
 
     function renderFluxo() {
@@ -1334,9 +1547,62 @@
       renderFluxo();
     }
 
-    function toggleCreditCardField() {
-      const isCredit = document.getElementById('lancPagamento').value === 'Crédito';
+    function updateInstallmentPreview() {
+      const payment = document.getElementById('lancPagamento').value;
+      const isCredit = payment === 'Crédito';
+      const parcelas = isCredit ? Math.max(1, Number(document.getElementById('lancParcelas').value || 1)) : 1;
+
+      document.getElementById('lancCompetenciaLabel').textContent = parcelas > 1 ? 'Competência / 1ª Fatura' : 'Competência / Fatura';
+      document.getElementById('lancValorLabel').textContent = parcelas > 1 ? 'Valor Total da Compra (R$)' : 'Valor (R$)';
+
+      const hintEl = document.getElementById('lancCartaoRuleHint');
+      if (!isCredit) {
+        hintEl.textContent = '';
+        return;
+      }
+
+      const cardObj = getCardByName(document.getElementById('lancCartao').value);
+      const dayFormatted = String(cardObj?.closingDay || 7).padStart(2, '0');
+      const firstMonth = Number(document.getElementById('lancCompetencia').value);
+      const firstYear = Number(document.getElementById('lancCompetenciaAno').value);
+      const totalVal = Number(document.getElementById('lancValor').value || 0);
+
+      if (parcelas > 1) {
+        const lastPeriod = addMonths(firstMonth, firstYear, parcelas - 1);
+        const perInstallment = totalVal > 0 ? fmtBRL(totalVal / parcelas) : 'R$ 0,00';
+        hintEl.innerHTML = `Fechamento dia <strong>${dayFormatted}</strong>: <strong>${parcelas}x de ~${perInstallment}</strong> de <strong>${MONTHS[firstMonth]}/${firstYear}</strong> até <strong>${MONTHS[lastPeriod.month]}/${lastPeriod.year}</strong>.`;
+      } else {
+        hintEl.innerHTML = `Fechamento dia <strong>${dayFormatted}</strong>: fatura <strong>${MONTHS[firstMonth]}/${firstYear}</strong> (editável acima).`;
+      }
+    }
+
+    function syncAutoStatementPeriod() {
+      const payment = document.getElementById('lancPagamento').value;
+      const isCredit = payment === 'Crédito';
       document.getElementById('lancCartaoWrap').classList.toggle('hidden', !isCredit);
+      if (!isCredit) document.getElementById('lancParcelas').value = '1';
+
+      const dateStr = document.getElementById('lancData').value;
+      const cardName = document.getElementById('lancCartao').value;
+      const res = computeStatementPeriod(dateStr, payment, cardName);
+
+      ensureYearOption(res.year);
+      document.getElementById('lancCompetencia').value = String(res.month);
+      document.getElementById('lancCompetenciaAno').value = String(res.year);
+      updateInstallmentPreview();
+    }
+
+    function ensureYearOption(yr) {
+      if (!YEARS.includes(yr)) YEARS.push(yr);
+      YEARS.sort((a, b) => a - b);
+      ['activeYearSelect', 'lancCompetenciaAno'].forEach(id => {
+        const el = document.getElementById(id);
+        if (![...el.options].some(o => Number(o.value) === yr)) {
+          const prev = el.value;
+          el.innerHTML = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
+          el.value = prev;
+        }
+      });
     }
 
     function populateCategorySelects() {
@@ -1351,6 +1617,11 @@
     }
 
     function populatePeriodSelects() {
+      state.transactions.forEach(t => {
+        if (t.year && !YEARS.includes(Number(t.year))) YEARS.push(Number(t.year));
+      });
+      YEARS.sort((a, b) => a - b);
+
       const monthOpts = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
       const yearOpts = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
 
@@ -1384,11 +1655,12 @@
     }
 
     function exportCsv() {
-      const lines = [['Data','Competencia','Tipo','Categoria','Descricao','Pagamento','Cartao','Valor'].join(';')];
+      const lines = [['Data','Competencia','Tipo','Categoria','Descricao','Parcela','Pagamento','Cartao','Valor'].join(';')];
       state.transactions.forEach(t => {
+        const parcLabel = t.installmentTotal > 1 ? `${t.installmentIndex}/${t.installmentTotal}` : '1/1';
         lines.push([
           t.date, `${MONTHS[t.month]}/${t.year}`, t.type,
-          `"${t.category}"`, `"${t.desc.replace(/"/g,'""')}"`, t.payment,
+          `"${t.category}"`, `"${t.desc.replace(/"/g,'""')}"`, parcLabel, t.payment,
           `"${t.card || ''}"`,
           String(t.amount).replace('.', ',')
         ].join(';'));
@@ -1402,6 +1674,83 @@
       showToast('CSV exportado.');
     }
 
+    document.getElementById('formCadastroCartao').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('editCardId').value;
+      const name = document.getElementById('cardNomeInput').value.trim();
+      const closingDay = Math.min(31, Math.max(1, Number(document.getElementById('cardFechamentoInput').value || 7)));
+      const dueRaw = document.getElementById('cardVencimentoInput').value;
+      const dueDay = dueRaw ? Math.min(31, Math.max(1, Number(dueRaw))) : null;
+      if (!name) return;
+
+      if (editId) {
+        const target = state.cards.find(c => c.id === editId);
+        if (target) {
+          const oldName = target.name;
+          target.name = name;
+          target.closingDay = closingDay;
+          target.dueDay = dueDay;
+          if (oldName !== name) {
+            state.transactions.forEach(t => {
+              if (t.payment === 'Crédito' && t.card === oldName) t.card = name;
+            });
+          }
+          showToast(`Cartão "${name}" atualizado.`);
+        }
+      } else {
+        if (state.cards.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+          showToast('Já existe um cartão com esse nome.');
+          return;
+        }
+        state.cards.push({ id: 'card_' + Date.now(), name, closingDay, dueDay });
+        showToast(`Cartão "${name}" cadastrado (fecha dia ${String(closingDay).padStart(2, '0')}).`);
+      }
+
+      resetCardForm();
+      saveState();
+      populateCardSelects();
+      renderAll();
+    });
+
+    document.getElementById('btnCancelarEdicaoCartao').addEventListener('click', resetCardForm);
+
+    document.getElementById('registeredCardsList').addEventListener('click', e => {
+      const editBtn = e.target.closest('.btn-edit-card');
+      if (editBtn) {
+        const card = state.cards.find(c => c.id === editBtn.dataset.editCard);
+        if (!card) return;
+        document.getElementById('editCardId').value = card.id;
+        document.getElementById('cardNomeInput').value = card.name;
+        document.getElementById('cardFechamentoInput').value = card.closingDay;
+        document.getElementById('cardVencimentoInput').value = card.dueDay || '';
+        document.getElementById('btnSalvarCartao').textContent = 'Salvar Alterações';
+        document.getElementById('btnCancelarEdicaoCartao').classList.remove('hidden');
+        document.getElementById('cardNomeInput').focus();
+        return;
+      }
+
+      const delBtn = e.target.closest('.btn-del-card');
+      if (delBtn) {
+        if (state.cards.length <= 1) {
+          showToast('Mantenha pelo menos 1 cartão cadastrado.');
+          return;
+        }
+        const card = state.cards.find(c => c.id === delBtn.dataset.delCard);
+        if (!card) return;
+        const usedCount = state.transactions.filter(t => t.payment === 'Crédito' && t.card === card.name).length;
+        if (usedCount > 0) {
+          showToast(`Não é possível excluir: há ${usedCount} lançamento(s) nesse cartão.`);
+          return;
+        }
+        state.cards = state.cards.filter(c => c.id !== card.id);
+        resetCardForm();
+        saveState();
+        populateCardSelects();
+        renderAll();
+        showToast('Cartão removido.');
+      }
+    });
+
     document.getElementById('fluxoBody').addEventListener('change', e => {
       const inp = e.target.closest('.budget-input');
       if (!inp) return;
@@ -1410,9 +1759,15 @@
 
     ['lancamentosBody', 'cartoesDetailBody'].forEach(tableId => {
       document.getElementById(tableId).addEventListener('click', e => {
-        const btn = e.target.closest('.btn-del-tx');
-        if (!btn) return;
-        deleteTransaction(btn.dataset.delTx);
+        const delOne = e.target.closest('.btn-del-tx');
+        if (delOne) {
+          deleteTransaction(delOne.dataset.delTx);
+          return;
+        }
+        const delGroup = e.target.closest('.btn-del-group');
+        if (delGroup) {
+          deleteInstallmentGroup(delGroup.dataset.delGroup);
+        }
       });
     });
 
@@ -1440,25 +1795,31 @@
     document.getElementById('modeRealizadoMobile').addEventListener('click', () => setMode('realizado'));
 
     const openLancModal = (defaultPayment = 'PIX') => {
-      document.getElementById('lancData').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('lancCompetencia').value = String(state.activeMonth);
-      document.getElementById('lancCompetenciaAno').value = String(state.activeYear);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      document.getElementById('lancData').value = todayStr;
       document.getElementById('lancPagamento').value = defaultPayment;
-      toggleCreditCardField();
+      populateInstallmentSelect();
+      document.getElementById('lancParcelas').value = '1';
+      populateCardSelects();
       populateCategorySelects();
+      syncAutoStatementPeriod();
       document.getElementById('modalLancamento').classList.remove('hidden');
     };
 
-    document.getElementById('lancData').addEventListener('change', e => {
-      const val = e.target.value;
-      if (!val || val.length < 7) return;
-      const yr = Number(val.slice(0, 4));
-      const mo = Number(val.slice(5, 7)) - 1;
-      if (mo >= 0 && mo <= 11) document.getElementById('lancCompetencia').value = String(mo);
-      if (YEARS.includes(yr)) document.getElementById('lancCompetenciaAno').value = String(yr);
+    document.getElementById('lancData').addEventListener('change', syncAutoStatementPeriod);
+    document.getElementById('lancPagamento').addEventListener('change', syncAutoStatementPeriod);
+    document.getElementById('lancCartao').addEventListener('change', syncAutoStatementPeriod);
+    document.getElementById('lancParcelas').addEventListener('change', updateInstallmentPreview);
+    document.getElementById('lancCompetencia').addEventListener('change', updateInstallmentPreview);
+    document.getElementById('lancCompetenciaAno').addEventListener('change', updateInstallmentPreview);
+    document.getElementById('lancValor').addEventListener('input', updateInstallmentPreview);
+
+    document.getElementById('btnManageCardsFromModal').addEventListener('click', () => {
+      document.getElementById('modalLancamento').classList.add('hidden');
+      setActiveTab('cartoes');
+      document.getElementById('cardNomeInput').focus();
     });
 
-    document.getElementById('lancPagamento').addEventListener('change', toggleCreditCardField);
     document.getElementById('fabAdd').addEventListener('click', () => openLancModal('PIX'));
     document.getElementById('btnAddLancamentoTab').addEventListener('click', () => openLancModal('PIX'));
     document.getElementById('btnAddCredito').addEventListener('click', () => openLancModal('Crédito'));
@@ -1468,40 +1829,67 @@
 
     document.getElementById('formLancamento').addEventListener('submit', e => {
       e.preventDefault();
-      const compMonth = Number(document.getElementById('lancCompetencia').value);
-      const compYear = Number(document.getElementById('lancCompetenciaAno').value);
+      const firstMonth = Number(document.getElementById('lancCompetencia').value);
+      const firstYear = Number(document.getElementById('lancCompetenciaAno').value);
       const payment = document.getElementById('lancPagamento').value;
       const card = payment === 'Crédito' ? document.getElementById('lancCartao').value : '';
+      const parcelas = payment === 'Crédito' ? Math.max(1, Number(document.getElementById('lancParcelas').value || 1)) : 1;
 
-      state.transactions.unshift({
-        id: 'tx_' + Date.now(),
-        date: document.getElementById('lancData').value,
-        month: compMonth,
-        year: compYear,
-        type: document.getElementById('lancTipo').value,
-        category: document.getElementById('lancCategoria').value,
-        desc: document.getElementById('lancDescricao').value.trim(),
-        payment,
-        card,
-        amount: Number(document.getElementById('lancValor').value)
-      });
+      const date = document.getElementById('lancData').value;
+      const type = document.getElementById('lancTipo').value;
+      const category = document.getElementById('lancCategoria').value;
+      const desc = document.getElementById('lancDescricao').value.trim();
+      const totalAmount = Number(document.getElementById('lancValor').value);
 
-      state.activeMonth = compMonth;
-      state.activeYear = compYear;
+      const amounts = splitInstallmentAmounts(totalAmount, parcelas);
+      const groupId = parcelas > 1 ? 'grp_' + Date.now() : '';
+      const newTxs = [];
+
+      for (let i = 0; i < parcelas; i++) {
+        const period = addMonths(firstMonth, firstYear, i);
+        ensureYearOption(period.year);
+        getYearBudget(period.year);
+        newTxs.push({
+          id: 'tx_' + Date.now() + '_' + (i + 1),
+          date,
+          month: period.month,
+          year: period.year,
+          type,
+          category,
+          desc,
+          payment,
+          card,
+          amount: amounts[i],
+          installmentGroupId: groupId,
+          installmentIndex: i + 1,
+          installmentTotal: parcelas
+        });
+      }
+
+      state.transactions.unshift(...newTxs.reverse());
+      state.activeMonth = firstMonth;
+      state.activeYear = firstYear;
       saveState();
       populatePeriodSelects();
 
       document.getElementById('formLancamento').reset();
-      toggleCreditCardField();
+      populateCardSelects();
       populateCategorySelects();
+      syncAutoStatementPeriod();
       document.getElementById('modalLancamento').classList.add('hidden');
       state.mode = 'realizado';
       applyModeStyles('realizado');
       renderAll();
       setActiveTab(payment === 'Crédito' ? 'cartoes' : 'lancamentos');
-      showToast(payment === 'Crédito'
-        ? `Lançado no ${card} (${MONTHS[compMonth]}/${compYear}).`
-        : `Lançado em ${MONTHS[compMonth]}/${compYear} e conciliado.`);
+
+      if (parcelas > 1) {
+        const lastPeriod = addMonths(firstMonth, firstYear, parcelas - 1);
+        showToast(`${parcelas}x lançadas no ${card} (${MONTHS[firstMonth]}/${firstYear} a ${MONTHS[lastPeriod.month]}/${lastPeriod.year}).`);
+      } else {
+        showToast(payment === 'Crédito'
+          ? `Lançado no ${card} (fatura ${MONTHS[firstMonth]}/${firstYear}).`
+          : `Lançado em ${MONTHS[firstMonth]}/${firstYear} e conciliado.`);
+      }
     });
 
     document.getElementById('btnAportarReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.remove('hidden'));
@@ -1529,10 +1917,12 @@
       if (!file) return;
       try {
         state = { ...createDefaultState(), ...JSON.parse(await file.text()) };
+        state.cards = normalizeCards(state.cards, state.transactions);
         state.budgetsByYear = normalizeBudgetsByYear(state.budgetsByYear);
-        state.transactions = normalizeTransactions(state.transactions);
+        state.transactions = normalizeTransactions(state.transactions, state.cards);
         saveState();
         populatePeriodSelects();
+        populateCardSelects();
         populateCategorySelects();
         renderAll();
         document.getElementById('modalInstall').classList.add('hidden');
@@ -1547,6 +1937,7 @@
       state = createDefaultState();
       saveState();
       populatePeriodSelects();
+      populateCardSelects();
       populateCategorySelects();
       renderAll();
       document.getElementById('modalInstall').classList.add('hidden');
@@ -1583,9 +1974,11 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullCloudState(true); });
 
     try {
+      populateInstallmentSelect();
       populatePeriodSelects();
+      populateCardSelects();
       populateCategorySelects();
-      toggleCreditCardField();
+      syncAutoStatementPeriod();
       applyModeStyles(state.mode || 'realizado');
       renderAll();
       setActiveTab('resumo');

@@ -598,7 +598,7 @@
     const SYNC_CONFIG = {
       enabled: true,
       url: 'https://etymrzmvcpkssjxlcrui.supabase.co',
-      anonKey: sb_publishable_4VIauR8vemhA8hXlMCuU0g_eHlSLio4,
+      anonKey: 'sb_publishable_4VIauR8vemhA8hXlMCuU0g_eHlSLio4',
       familyId: 'familia-estefano-curitiba',
       pollMs: 25000
     };
@@ -769,7 +769,7 @@
       return SYNC_CONFIG.enabled
         && SYNC_CONFIG.url
         && SYNC_CONFIG.anonKey
-        && SYNC_CONFIG.anonKey !== sb_publishable_4VIauR8vemhA8hXlMCuU0g_eHlSLio4;
+        && SYNC_CONFIG.anonKey !== 'sb_publishable_4VIauR8vemhA8hXlMCuU0g_eHlSLio4';
     }
 
     async function pushCloudState() {

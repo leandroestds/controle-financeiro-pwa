@@ -590,6 +590,14 @@
     const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
     const YEARS = [2026, 2027, 2028, 2029];
 
+    const SYNC_CONFIG = {
+      enabled: true,
+      url: 'https://etymrzmvcpkssjxlcrui.supabase.co',
+      anonKey: 'SUA_ANON_KEY',
+      familyId: 'familia-estefano-curitiba',
+      pollMs: 25000
+    };
+
     const CATEGORIES = {
       receita: ['Salário / Pró-labore', 'Renda Extra / 13º'],
       fixo: [
@@ -646,6 +654,7 @@
       const defaultMonth = now.getMonth();
 
       return {
+        updatedAt: new Date(0).toISOString(),
         activeMonth: defaultMonth,
         activeYear: defaultYear,
         mode: 'realizado',
@@ -692,6 +701,7 @@
 
     let state = loadState();
     let currentTab = 'resumo';
+    let isSyncing = false;
 
     function loadState() {
       try {
@@ -701,7 +711,6 @@
         const base = createDefaultState();
         const merged = { ...base, ...parsed };
 
-        // Migração automática de dados v1 (sem ano) para v2 (multi-ano)
         if (!merged.budgetsByYear) merged.budgetsByYear = {};
         if (parsed.budget && !merged.budgetsByYear['2026']) {
           merged.budgetsByYear['2026'] = parsed.budget;
@@ -732,8 +741,103 @@
       return state.budgetsByYear[yKey];
     }
 
+    function setSyncStatus(label, tone = 'emerald') {
+      const el = document.getElementById('swStatusBadge');
+      if (!el) return;
+      const tones = {
+        emerald: 'text-emerald-300',
+        amber: 'text-amber-300',
+        rose: 'text-rose-300'
+      };
+      el.className = `text-[11px] font-medium ${tones[tone] || tones.emerald}`;
+      el.textContent = label;
+    }
+
     function saveState() {
+      state.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      pushCloudState();
+    }
+
+    function hasSupabaseCreds() {
+      return SYNC_CONFIG.enabled
+        && SYNC_CONFIG.url
+        && SYNC_CONFIG.anonKey
+        && SYNC_CONFIG.anonKey !== 'SUA_ANON_KEY';
+    }
+
+    async function pushCloudState() {
+      if (!hasSupabaseCreds()) return;
+      if (!navigator.onLine) {
+        setSyncStatus('Offline (salvo local)', 'amber');
+        return;
+      }
+      setSyncStatus('Sincronizando...', 'amber');
+      try {
+        const res = await fetch(`${SYNC_CONFIG.url}/rest/v1/family_finance_state?on_conflict=family_id`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SYNC_CONFIG.anonKey,
+            'Authorization': `Bearer ${SYNC_CONFIG.anonKey}`,
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify([{
+            family_id: SYNC_CONFIG.familyId,
+            payload: state,
+            updated_at: state.updatedAt
+          }])
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncStatus('Sincronizado', 'emerald');
+      } catch (_) {
+        setSyncStatus('Erro na nuvem', 'rose');
+      }
+    }
+
+    async function pullCloudState(silent = true) {
+      if (!hasSupabaseCreds()) return;
+      if (!navigator.onLine) {
+        setSyncStatus('Offline (salvo local)', 'amber');
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      try {
+        const res = await fetch(
+          `${SYNC_CONFIG.url}/rest/v1/family_finance_state?family_id=eq.${encodeURIComponent(SYNC_CONFIG.familyId)}&select=payload,updated_at`,
+          {
+            headers: {
+              'apikey': SYNC_CONFIG.anonKey,
+              'Authorization': `Bearer ${SYNC_CONFIG.anonKey}`
+            }
+          }
+        );
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows.length) {
+          setSyncStatus('Nuvem pronta', 'emerald');
+          return;
+        }
+
+        const remote = rows[0];
+        const localTime = Date.parse(state.updatedAt || 0);
+        const remoteTime = Date.parse(remote.updated_at || 0);
+
+        if (remoteTime > localTime && remote.payload) {
+          state = { ...createDefaultState(), ...remote.payload, updatedAt: remote.updated_at };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          populatePeriodSelects();
+          populateCategorySelects();
+          setMode(state.mode || 'realizado');
+          if (!silent) showToast('Atualizado automaticamente da nuvem.');
+        }
+        setSyncStatus('Sincronizado', 'emerald');
+      } catch (_) {
+        setSyncStatus('Erro na nuvem', 'rose');
+      } finally {
+        isSyncing = false;
+      }
     }
 
     function fmtBRL(val) {
@@ -869,7 +973,6 @@
         diagText.textContent = 'Há pressão em custos fixos ou variáveis em relação à meta 50/30/20. Use o Fluxo para ajustar tetos.';
       }
 
-      // Reservas
       const resBox = document.getElementById('reservasBox');
       const items = [
         { key: 'emergencia', label: 'Reserva de Emergência', data: state.reservas.emergencia, color: 'bg-[#1B365D]' },
@@ -894,7 +997,6 @@
         `;
       }).join('');
 
-      // Alertas de Teto
       const yb = getYearBudget(y);
       const tetos = [];
       ['fixo', 'variavel'].forEach(type => {
@@ -1275,7 +1377,6 @@
       document.getElementById('modalLancamento').classList.remove('hidden');
     };
 
-    // Sincroniza competência ao mudar a data da compra
     document.getElementById('lancData').addEventListener('change', e => {
       const val = e.target.value;
       if (!val || val.length < 7) return;
@@ -1307,7 +1408,6 @@
         amount: Number(document.getElementById('lancValor').value)
       });
 
-      // Posiciona automaticamente no mês/ano do lançamento e exibe modo Realizado
       state.activeMonth = compMonth;
       state.activeYear = compYear;
       saveState();
@@ -1399,6 +1499,15 @@
       if (currentTab === 'resumo') drawChart();
     });
 
+    window.addEventListener('load', () => {
+      pullCloudState(true);
+      setInterval(() => pullCloudState(true), SYNC_CONFIG.pollMs);
+    });
+    window.addEventListener('focus', () => pullCloudState(true));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') pullCloudState(true);
+    });
+
     // Inicialização
     populatePeriodSelects();
     populateCategorySelects();
@@ -1409,8 +1518,7 @@
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
           .then(() => {
-            const b = document.getElementById('swStatusBadge');
-            if (b) b.textContent = 'Offline ativo';
+            if (!hasSupabaseCreds()) setSyncStatus('Offline ativo', 'emerald');
           })
           .catch(() => {});
       });

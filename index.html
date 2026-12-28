@@ -1198,7 +1198,7 @@
             const hl = idx === m ? 'bg-sky-50/70 font-semibold' : '';
             html += `<td class="px-1 py-1.5 text-right ${hl}">
               <input type="number" step="10" value="${Number(val || 0)}"
-                onchange="updateBudget('${sec.key}','${cat.replace(/'/g,"\'")}',${idx},this.value)"
+                onchange="updateBudget('${sec.key}',decodeURIComponent('${encodeURIComponent(cat)}'),${idx},this.value)"
                 class="w-20 text-right rounded-md border border-transparent hover:border-slate-300 focus:border-[#2C5282] focus:bg-white bg-transparent px-1.5 py-1 text-xs tabular-nums" />
             </td>`;
           });
@@ -1534,16 +1534,22 @@
     });
 
     // Inicialização sem sobrescrever carimbo local antes do pull inicial
-    populatePeriodSelects();
-    populateCategorySelects();
-    applyModeStyles(state.mode || 'realizado');
-    renderAll();
-    setActiveTab('resumo');
+    try {
+      populatePeriodSelects();
+      populateCategorySelects();
+      applyModeStyles(state.mode || 'realizado');
+      renderAll();
+      setActiveTab('resumo');
+    } catch (err) {
+      console.error('Erro na inicialização do PWA:', err);
+      setSyncStatus('Erro local', 'rose');
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            reg.update().catch(() => {});
             if (!hasSupabaseCreds()) setSyncStatus('Offline ativo', 'emerald');
           })
           .catch(() => {});

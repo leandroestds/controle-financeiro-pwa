@@ -217,19 +217,8 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Reservas Separadas</h2>
-              <p class="text-xs text-slate-500">Emergência familiar vs. Viagem em família</p>
-            </div>
-            <button id="btnAportarReserva" type="button" class="text-xs font-semibold text-[#2C5282] hover:underline">+ Aporte</button>
-          </div>
-          <div class="space-y-3" id="reservasBox"></div>
-        </div>
-
-        <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+      <div class="grid grid-cols-1 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Alertas de Teto por Categoria</h2>
@@ -237,7 +226,7 @@
             </div>
             <span id="alertCountBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 alertas</span>
           </div>
-          <div id="tetosList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <div id="tetosList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
         </div>
       </div>
     </section>
@@ -536,33 +525,6 @@
     </div>
   </div>
 
-  <!-- Modal: Aporte em Reserva -->
-  <div id="modalReserva" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#1B365D]">Registrar Aporte em Reserva</h3>
-        <button id="closeModalReserva" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <form id="formReserva" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Reserva</label>
-          <select id="reservaAlvo" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
-            <option value="emergencia">Reserva de Emergência (6 meses)</option>
-            <option value="viagem">Viagem em Família</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Valor do Aporte (R$)</label>
-          <input id="reservaValor" type="number" step="50" min="1" required placeholder="500"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm tabular-nums" />
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
-          Confirmar Aporte
-        </button>
-      </form>
-    </div>
-  </div>
-
   <!-- Modal: PWA, Backup e Sincronização -->
   <div id="modalInstall" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -724,10 +686,6 @@
           '2026': createBaseBudgetTemplate(),
           '2027': createBaseBudgetTemplate()
         },
-        reservas: {
-          emergencia: { atual: 34500, meta: 65000 },
-          viagem: { atual: 6800, meta: 18000 }
-        },
         transactions: [
           { id: 't1', date: '2026-12-05', month: 11, year: 2026, type: 'receita', category: 'Salário', desc: 'Salário mensal', payment: 'PIX', card: '', amount: 11800 },
           { id: 't2', date: '2026-12-05', month: 11, year: 2026, type: 'fixo', category: 'Moradia (Financ.)', desc: 'Parcela imóvel', payment: 'Boleto', card: '', amount: 2450 },
@@ -879,6 +837,7 @@
         const parsed = JSON.parse(raw);
         const base = createDefaultState();
         const merged = { ...base, ...parsed };
+        delete merged.reservas;
         if (!merged.budgetsByYear) merged.budgetsByYear = {};
         if (parsed.budget && !merged.budgetsByYear['2026']) merged.budgetsByYear['2026'] = parsed.budget;
         merged.cards = normalizeCards(merged.cards, merged.transactions);
@@ -967,6 +926,7 @@
         const remoteTime = Date.parse(remote.updated_at || 0);
         if (remoteTime > localTime && remote.payload) {
           state = { ...createDefaultState(), ...remote.payload, updatedAt: remote.updated_at };
+          delete state.reservas;
           state.cards = normalizeCards(state.cards, state.transactions);
           state.budgetsByYear = normalizeBudgetsByYear(state.budgetsByYear);
           state.transactions = normalizeTransactions(state.transactions, state.cards);
@@ -1123,29 +1083,6 @@
         badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
         diagText.textContent = 'Há pressão em custos fixos ou variáveis em relação à meta 50/30/20. Use o Fluxo para ajustar tetos.';
       }
-
-      const items = [
-        { key: 'emergencia', label: 'Reserva de Emergência', data: state.reservas.emergencia, color: 'bg-[#1B365D]' },
-        { key: 'viagem', label: 'Viagem em Família', data: state.reservas.viagem, color: 'bg-emerald-500' }
-      ];
-      document.getElementById('reservasBox').innerHTML = items.map(it => {
-        const pct = Math.min(100, (it.data.atual / (it.data.meta || 1)) * 100);
-        return `
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
-            <div class="flex justify-between text-xs font-semibold">
-              <span class="text-slate-800">${it.label}</span>
-              <span class="text-[#1B365D] tabular-nums">${pct.toFixed(0)}%</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-              <div class="h-full ${it.color} rounded-full" style="width:${pct}%"></div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
-              <span>Atual: ${fmtBRL(it.data.atual)}</span>
-              <span>Meta: ${fmtBRL(it.data.meta)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
 
       const yb = getYearBudget(y);
       const tetos = [];
@@ -1892,18 +1829,6 @@
       }
     });
 
-    document.getElementById('btnAportarReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.remove('hidden'));
-    document.getElementById('closeModalReserva').addEventListener('click', () => document.getElementById('modalReserva').classList.add('hidden'));
-    document.getElementById('formReserva').addEventListener('submit', e => {
-      e.preventDefault();
-      state.reservas[document.getElementById('reservaAlvo').value].atual += Number(document.getElementById('reservaValor').value || 0);
-      saveState();
-      document.getElementById('modalReserva').classList.add('hidden');
-      document.getElementById('formReserva').reset();
-      renderResumo();
-      showToast('Aporte registrado na reserva.');
-    });
-
     document.getElementById('btnOpenInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.remove('hidden'));
     document.getElementById('closeModalInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.add('hidden'));
     document.getElementById('btnExportJson').addEventListener('click', exportJson);
@@ -1917,6 +1842,7 @@
       if (!file) return;
       try {
         state = { ...createDefaultState(), ...JSON.parse(await file.text()) };
+        delete state.reservas;
         state.cards = normalizeCards(state.cards, state.transactions);
         state.budgetsByYear = normalizeBudgetsByYear(state.budgetsByYear);
         state.transactions = normalizeTransactions(state.transactions, state.cards);

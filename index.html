@@ -542,6 +542,28 @@
         </label>
       </div>
 
+      <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-[#1B365D]">Carga Inicial de Fatura (CSV)</p>
+            <p class="text-[11px] text-slate-600">Colunas: <code class="font-mono">data</code>, <code class="font-mono">Valor da compra</code>, <code class="font-mono">descrição</code>, <code class="font-mono">categoria</code>.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+          <div class="sm:col-span-7">
+            <select id="importFaturaCartao" aria-label="Cartão da fatura CSV"
+              class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800">
+            </select>
+          </div>
+          <div class="sm:col-span-5">
+            <label class="w-full block px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition">
+              Selecionar CSV
+              <input id="inputImportFaturaCsv" type="file" accept=".csv,text/csv" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
       <button id="btnSyncNow" type="button"
         class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition">
         Sincronizar agora com a nuvem
@@ -1255,6 +1277,17 @@
         `<option value="${c.name}">${c.name}</option>`
       ).join('');
       filterCard.value = [...filterCard.options].some(o => o.value === prevFilter) ? prevFilter : 'ALL';
+
+      const importCard = document.getElementById('importFaturaCartao');
+      const prevImport = importCard.value;
+      importCard.innerHTML = cards.map(c =>
+        `<option value="${c.name}">${c.name} (fecha dia ${String(c.closingDay).padStart(2, '0')})</option>`
+      ).join('');
+      if (cards.some(c => c.name === prevImport)) {
+        importCard.value = prevImport;
+      } else if (prevFilter && prevFilter !== 'ALL' && cards.some(c => c.name === prevFilter)) {
+        importCard.value = prevFilter;
+      }
     }
 
     function populateInstallmentSelect() {
@@ -1611,6 +1644,145 @@
       showToast('CSV exportado.');
     }
 
+    function parseBRLNumber(raw) {
+      const clean = String(raw || '')
+        .replace(/R\$/gi, '')
+        .replace(/\s+/g, '')
+        .replace(/\.(?=\d{3}(?:,|$))/g, '')
+        .replace(',', '.');
+      const num = Number(clean);
+      return Number.isFinite(num) ? Math.abs(num) : NaN;
+    }
+
+    function normalizeCsvDate(raw) {
+      const s = String(raw || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (br) return `${br[3]}-${br[2]}-${br[1]}`;
+      return '';
+    }
+
+    function matchCategoryFromCsv(rawCat) {
+      const clean = String(rawCat || '').trim();
+      if (!clean) return { type: 'variavel', category: 'Lazer / Viagens' };
+
+      const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      const target = norm(clean);
+
+      for (const [type, list] of Object.entries(CATEGORIES)) {
+        const exact = list.find(cat => norm(cat) === target);
+        if (exact) return { type, category: exact };
+      }
+
+      const legacyKey = Object.keys(LEGACY_CATEGORY_MAP).find(k => norm(k) === target);
+      if (legacyKey) return LEGACY_CATEGORY_MAP[legacyKey];
+
+      const partial = Object.entries(CATEGORIES).flatMap(([type, list]) =>
+        list.map(category => ({ type, category }))
+      ).find(item => norm(item.category).includes(target) || target.includes(norm(item.category)));
+
+      return partial || { type: 'variavel', category: 'Lazer / Viagens' };
+    }
+
+    document.getElementById('inputImportFaturaCsv').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const text = (await file.text()).replace(/^\uFEFF/, '');
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) {
+        e.target.value = '';
+        return showToast('CSV vazio ou sem linhas de dados.');
+      }
+
+      const sep = lines[0].includes(';') ? ';' : ',';
+      const normHeader = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      const headers = lines[0].split(sep).map(normHeader);
+
+      const iDate = headers.findIndex(h => h === 'data' || h.includes('data'));
+      const iVal  = headers.findIndex(h => h.includes('valor'));
+      const iDesc = headers.findIndex(h => h.includes('desc'));
+      const iCat  = headers.findIndex(h => h.includes('categ'));
+
+      if (iDate < 0 || iVal < 0 || iDesc < 0) {
+        e.target.value = '';
+        return showToast('Cabeçalho esperado: data, Valor da compra, descrição, categoria.');
+      }
+
+      const cardName = document.getElementById('importFaturaCartao').value || (state.cards?.[0]?.name || 'Cartão Leandro');
+      const batchId = 'carga_' + Date.now();
+      let imported = 0;
+      let skippedDup = 0;
+      let lastPeriod = null;
+
+      for (let r = 1; r < lines.length; r++) {
+        const cols = lines[r].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+        const date = normalizeCsvDate(cols[iDate]);
+        const amount = parseBRLNumber(cols[iVal]);
+        const desc = cols[iDesc] || '';
+        if (!date || !desc || !Number.isFinite(amount) || amount <= 0) continue;
+
+        const period = computeStatementPeriod(date, 'Crédito', cardName);
+        const { type, category } = iCat >= 0 ? matchCategoryFromCsv(cols[iCat]) : { type: 'variavel', category: 'Lazer / Viagens' };
+
+        const exists = state.transactions.some(t =>
+          t.date === date &&
+          t.desc === desc &&
+          Number(t.amount) === amount &&
+          t.payment === 'Crédito' &&
+          t.card === cardName &&
+          Number(t.month) === period.month &&
+          Number(t.year) === period.year
+        );
+        if (exists) {
+          skippedDup++;
+          continue;
+        }
+
+        ensureYearOption(period.year);
+        getYearBudget(period.year);
+
+        state.transactions.unshift({
+          id: `tx_${batchId}_${r}`,
+          date,
+          month: period.month,
+          year: period.year,
+          type,
+          category,
+          desc,
+          payment: 'Crédito',
+          card: cardName,
+          amount,
+          installmentGroupId: '',
+          installmentIndex: 1,
+          installmentTotal: 1
+        });
+        imported++;
+        lastPeriod = period;
+      }
+
+      if (imported > 0) {
+        if (lastPeriod) {
+          state.activeMonth = lastPeriod.month;
+          state.activeYear = lastPeriod.year;
+        }
+        state.mode = 'realizado';
+        applyModeStyles('realizado');
+        saveState();
+        populatePeriodSelects();
+        renderAll();
+        setActiveTab('cartoes');
+      }
+
+      document.getElementById('modalInstall').classList.add('hidden');
+      e.target.value = '';
+      if (imported > 0) {
+        showToast(`${imported} lançamento(s) carregados no ${cardName}${skippedDup ? ` (${skippedDup} duplicados ignorados)` : ''}.`);
+      } else {
+        showToast('Nenhum lançamento novo para importar.');
+      }
+    });
+
     document.getElementById('formCadastroCartao').addEventListener('submit', e => {
       e.preventDefault();
       const editId = document.getElementById('editCardId').value;
@@ -1829,7 +2001,10 @@
       }
     });
 
-    document.getElementById('btnOpenInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.remove('hidden'));
+    document.getElementById('btnOpenInstall').addEventListener('click', () => {
+      populateCardSelects();
+      document.getElementById('modalInstall').classList.remove('hidden');
+    });
     document.getElementById('closeModalInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.add('hidden'));
     document.getElementById('btnExportJson').addEventListener('click', exportJson);
     document.getElementById('btnExportCsv').addEventListener('click', exportCsv);

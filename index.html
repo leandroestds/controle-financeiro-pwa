@@ -476,7 +476,7 @@
               <option>PIX</option>
               <option>Crédito</option>
               <option>Débito</option>
-              <option>VA</option>
+              <option>Vale Alimentação</option>
               <option>Dinheiro</option>
             </select>
           </div>
@@ -533,6 +533,19 @@
         <button id="closeModalInstall" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
       </div>
 
+      <div id="conflictBanner" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-900 space-y-2">
+        <p class="font-bold">Conflito detectado entre este aparelho e a nuvem</p>
+        <p>Outro dispositivo atualizou a nuvem depois que você abriu este aparelho. O envio automático foi bloqueado para não sobrescrever dados.</p>
+        <div class="flex flex-wrap gap-2 pt-0.5">
+          <button id="btnForcePushLocal" type="button" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold">
+            Enviar dados deste aparelho (sobrescrever nuvem)
+          </button>
+          <button id="btnPullOverwriteLocal" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 font-semibold hover:bg-rose-100">
+            Baixar da nuvem (salva backup antes)
+          </button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
         <button id="btnExportJson" type="button" class="px-3 py-2.5 rounded-xl bg-[#1B365D] text-white text-xs font-semibold">Exportar JSON</button>
         <button id="btnExportCsv" type="button" class="px-3 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Exportar CSV</button>
@@ -540,6 +553,17 @@
           Importar JSON
           <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
         </label>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-[#1B365D]">Snapshot Local Pré-Sincronização</p>
+          <p id="prePullBackupInfo" class="text-[11px] text-slate-500">Nenhum snapshot automático salvo ainda.</p>
+        </div>
+        <button id="btnRestorePrePull" type="button" disabled
+          class="px-3 py-2 rounded-xl bg-indigo-600 disabled:bg-slate-200 disabled:text-slate-400 hover:bg-indigo-700 text-white text-xs font-semibold transition shrink-0">
+          Restaurar snapshot pré-pull
+        </button>
       </div>
 
       <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
@@ -589,6 +613,7 @@
   <script>
     const STORAGE_KEY = 'familia_estefano_pwa_v2';
     const LEGACY_STORAGE_KEY = 'familia_estefano_pwa_v1';
+    const PRE_PULL_BACKUP_KEY = 'familia_estefano_backup_pre_pull';
     const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
     const YEARS = [2026, 2027, 2028, 2029, 2030];
 
@@ -609,7 +634,7 @@
       url: 'https://etymrzmvcpkssjxlcrui.supabase.co',
       anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0eW1yem12Y3Brc3NqeGxjcnVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MTQyODYsImV4cCI6MjExMzk5MDI4Nn0.9hlEP2UuLyu3nipUD__FE8Hu1SHKLpOGtjr7juWHAnw',
       familyId: 'familia-estefano-curitiba',
-      pollMs: 25000
+      pollMs: 30000
     };
 
     const CATEGORIES = {
@@ -710,7 +735,7 @@
         },
         transactions: [
           { id: 't1', date: '2026-12-05', month: 11, year: 2026, type: 'receita', category: 'Salário', desc: 'Salário mensal', payment: 'PIX', card: '', amount: 11800 },
-          { id: 't2', date: '2026-12-05', month: 11, year: 2026, type: 'fixo', category: 'Moradia (Financ.)', desc: 'Parcela imóvel', payment: 'Boleto', card: '', amount: 2450 },
+          { id: 't2', date: '2026-12-05', month: 11, year: 2026, type: 'fixo', category: 'Moradia (Financ.)', desc: 'Parcela imóvel', payment: 'PIX', card: '', amount: 2450 },
           { id: 't3', date: '2026-12-08', month: 11, year: 2026, type: 'fixo', category: 'Condomínio', desc: 'Condomínio Curitiba', payment: 'PIX', card: '', amount: 720 },
           { id: 't4', date: '2026-12-06', month: 11, year: 2026, type: 'variavel', category: 'Supermercado', desc: 'Compras da semana', payment: 'Crédito', card: 'Cartão Leandro', amount: 465.50 },
           { id: 't5', date: '2026-12-12', month: 11, year: 2026, type: 'variavel', category: 'Farmácia / Saúde', desc: 'Farmácia', payment: 'Crédito', card: 'Cartão Jhenifer', amount: 185.00 },
@@ -723,6 +748,8 @@
     let currentTab = 'resumo';
     let isSyncing = false;
     let hasPulledInitial = false;
+    let baseRemoteUpdatedAt = null;
+    let conflictDetected = false;
 
     function normalizeCards(cards, transactions = []) {
       const list = Array.isArray(cards) && cards.length
@@ -852,23 +879,72 @@
       return normalized;
     }
 
+    function hydrateState(rawObj) {
+      const base = createDefaultState();
+      const merged = { ...base, ...rawObj };
+      delete merged.reservas;
+      if (!merged.budgetsByYear) merged.budgetsByYear = {};
+      if (rawObj?.budget && !merged.budgetsByYear['2026']) merged.budgetsByYear['2026'] = rawObj.budget;
+      merged.cards = normalizeCards(merged.cards, merged.transactions);
+      merged.budgetsByYear = normalizeBudgetsByYear(merged.budgetsByYear);
+      merged.transactions = normalizeTransactions(merged.transactions, merged.cards);
+      return merged;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
         if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        const base = createDefaultState();
-        const merged = { ...base, ...parsed };
-        delete merged.reservas;
-        if (!merged.budgetsByYear) merged.budgetsByYear = {};
-        if (parsed.budget && !merged.budgetsByYear['2026']) merged.budgetsByYear['2026'] = parsed.budget;
-        merged.cards = normalizeCards(merged.cards, merged.transactions);
-        merged.budgetsByYear = normalizeBudgetsByYear(merged.budgetsByYear);
-        merged.transactions = normalizeTransactions(merged.transactions, merged.cards);
-        return merged;
+        return hydrateState(JSON.parse(raw));
       } catch {
         return createDefaultState();
       }
+    }
+
+    function savePrePullBackup(currentState) {
+      try {
+        localStorage.setItem(PRE_PULL_BACKUP_KEY, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          txCount: Array.isArray(currentState?.transactions) ? currentState.transactions.length : 0,
+          payload: currentState
+        }));
+        refreshPrePullBackupUI();
+      } catch (_) {}
+    }
+
+    function getPrePullBackup() {
+      try {
+        const raw = localStorage.getItem(PRE_PULL_BACKUP_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function refreshPrePullBackupUI() {
+      const infoEl = document.getElementById('prePullBackupInfo');
+      const btnEl = document.getElementById('btnRestorePrePull');
+      if (!infoEl || !btnEl) return;
+      const snap = getPrePullBackup();
+      if (!snap || !snap.payload) {
+        infoEl.textContent = 'Nenhum snapshot automático salvo ainda.';
+        btnEl.disabled = true;
+        return;
+      }
+      const dt = new Date(snap.savedAt);
+      const formatted = Number.isNaN(dt.getTime())
+        ? snap.savedAt
+        : dt.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      infoEl.textContent = `Salvo em ${formatted} • ${snap.txCount ?? 0} lançamento(s).`;
+      btnEl.disabled = false;
+    }
+
+    function setConflictState(active) {
+      conflictDetected = active;
+      const banner = document.getElementById('conflictBanner');
+      if (banner) banner.classList.toggle('hidden', !active);
+      if (active) setSyncStatus('Conflito na nuvem', 'rose');
     }
 
     function getYearBudget(year = state.activeYear) {
@@ -890,10 +966,10 @@
       el.textContent = label;
     }
 
-    function saveState({ syncCloud = true } = {}) {
+    function saveState({ syncCloud = true, forceCloud = false } = {}) {
       state.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (syncCloud) pushCloudState();
+      if (syncCloud) pushCloudState({ force: forceCloud });
     }
 
     function hasSupabaseCreds() {
@@ -907,24 +983,50 @@
       return headers;
     }
 
-    async function pushCloudState() {
+    async function fetchRemoteUpdatedAt() {
+      const res = await fetch(
+        `${SYNC_CONFIG.url}/rest/v1/family_finance_state?family_id=eq.${encodeURIComponent(SYNC_CONFIG.familyId)}&select=updated_at`,
+        { headers: buildSupabaseHeaders() }
+      );
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      return rows?.[0]?.updated_at || null;
+    }
+
+    async function pushCloudState({ force = false } = {}) {
       if (!hasSupabaseCreds()) return;
       if (!navigator.onLine) { setSyncStatus('Offline (salvo local)', 'amber'); return; }
+      if (conflictDetected && !force) {
+        setSyncStatus('Conflito na nuvem', 'rose');
+        return;
+      }
+
       setSyncStatus('Sincronizando...', 'amber');
       try {
+        if (!force && baseRemoteUpdatedAt) {
+          const currentRemoteUpdatedAt = await fetchRemoteUpdatedAt();
+          if (currentRemoteUpdatedAt && Date.parse(currentRemoteUpdatedAt) > Date.parse(baseRemoteUpdatedAt)) {
+            setConflictState(true);
+            showToast('Conflito: a nuvem foi alterada por outro aparelho. Abra Backup/Sincronização.');
+            return;
+          }
+        }
+
         const res = await fetch(`${SYNC_CONFIG.url}/rest/v1/family_finance_state?on_conflict=family_id`, {
           method: 'POST',
           headers: buildSupabaseHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' }),
           body: JSON.stringify([{ family_id: SYNC_CONFIG.familyId, payload: state, updated_at: state.updatedAt }])
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
+        baseRemoteUpdatedAt = state.updatedAt;
+        setConflictState(false);
         setSyncStatus('Sincronizado', 'emerald');
       } catch (_) {
         setSyncStatus('Erro na nuvem', 'rose');
       }
     }
 
-    async function pullCloudState(silent = true) {
+    async function pullCloudState(silent = true, { forceOverwriteLocal = false } = {}) {
       if (!hasSupabaseCreds()) return;
       if (!navigator.onLine) { setSyncStatus('Offline (salvo local)', 'amber'); return; }
       if (isSyncing) return;
@@ -946,24 +1048,39 @@
         const remote = rows[0];
         const localTime = Date.parse(state.updatedAt || 0);
         const remoteTime = Date.parse(remote.updated_at || 0);
-        if (remoteTime > localTime && remote.payload) {
-          state = { ...createDefaultState(), ...remote.payload, updatedAt: remote.updated_at };
-          delete state.reservas;
-          state.cards = normalizeCards(state.cards, state.transactions);
-          state.budgetsByYear = normalizeBudgetsByYear(state.budgetsByYear);
-          state.transactions = normalizeTransactions(state.transactions, state.cards);
+        const prevBaseTime = baseRemoteUpdatedAt ? Date.parse(baseRemoteUpdatedAt) : null;
+
+        const hasLocalUnsyncedChanges = prevBaseTime !== null && localTime > prevBaseTime;
+        const remoteChangedSinceBase = prevBaseTime !== null && remoteTime > prevBaseTime;
+
+        if (!forceOverwriteLocal && hasLocalUnsyncedChanges && remoteChangedSinceBase) {
+          setConflictState(true);
+          if (!silent) showToast('Conflito detectado: escolha qual versão manter no painel de sincronização.');
+          return;
+        }
+
+        if ((forceOverwriteLocal || remoteTime > localTime) && remote.payload) {
+          savePrePullBackup(state);
+          state = hydrateState({ ...remote.payload, updatedAt: remote.updated_at });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          baseRemoteUpdatedAt = remote.updated_at;
+          setConflictState(false);
           populatePeriodSelects();
           populateCardSelects();
           populateCategorySelects();
           applyModeStyles(state.mode || 'realizado');
           renderAll();
-          if (!silent) showToast('Atualizado automaticamente da nuvem.');
-        } else if (!hasPulledInitial && localTime > remoteTime) {
-          await pushCloudState();
+          if (!silent) showToast('Atualizado da nuvem (snapshot anterior salvo localmente).');
+        } else {
+          baseRemoteUpdatedAt = remote.updated_at || baseRemoteUpdatedAt;
+          if (!hasPulledInitial && localTime > remoteTime && !conflictDetected) {
+            await pushCloudState({ force: false });
+          } else if (!silent) {
+            showToast('Já está sincronizado com a nuvem.');
+          }
         }
         hasPulledInitial = true;
-        setSyncStatus('Sincronizado', 'emerald');
+        if (!conflictDetected) setSyncStatus('Sincronizado', 'emerald');
       } catch (_) {
         setSyncStatus('Erro na nuvem', 'rose');
         if (!silent) showToast('Falha ao sincronizar com a nuvem.');
@@ -981,7 +1098,7 @@
       document.getElementById('toastText').textContent = msg;
       toast.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2800);
+      showToast._t = setTimeout(() => toast.classList.add('hidden'), 3200);
     }
 
     function getActualByTypeMonth(type, monthIdx, year = state.activeYear) {
@@ -2003,6 +2120,7 @@
 
     document.getElementById('btnOpenInstall').addEventListener('click', () => {
       populateCardSelects();
+      refreshPrePullBackupUI();
       document.getElementById('modalInstall').classList.remove('hidden');
     });
     document.getElementById('closeModalInstall').addEventListener('click', () => document.getElementById('modalInstall').classList.add('hidden'));
@@ -2012,16 +2130,42 @@
     document.getElementById('btnSyncNow').addEventListener('click', () => pullCloudState(false));
     document.getElementById('btnPrint').addEventListener('click', () => window.print());
 
+    document.getElementById('btnForcePushLocal').addEventListener('click', async () => {
+      if (!confirm('Sobrescrever a nuvem com os dados atuais deste aparelho?')) return;
+      saveState({ syncCloud: false });
+      await pushCloudState({ force: true });
+      showToast('Dados deste aparelho enviados para a nuvem.');
+    });
+
+    document.getElementById('btnPullOverwriteLocal').addEventListener('click', async () => {
+      await pullCloudState(false, { forceOverwriteLocal: true });
+    });
+
+    document.getElementById('btnRestorePrePull').addEventListener('click', () => {
+      const snap = getPrePullBackup();
+      if (!snap || !snap.payload) {
+        showToast('Nenhum snapshot pré-pull disponível.');
+        return;
+      }
+      if (!confirm('Restaurar o estado local anterior à última sincronização? (O envio automático para a nuvem ficará pausado até você confirmar.)')) return;
+      state = hydrateState(snap.payload);
+      saveState({ syncCloud: false });
+      setConflictState(true);
+      populatePeriodSelects();
+      populateCardSelects();
+      populateCategorySelects();
+      applyModeStyles(state.mode || 'realizado');
+      renderAll();
+      showToast('Snapshot pré-pull restaurado localmente. Clique em "Enviar dados deste aparelho" se quiser publicar na nuvem.');
+    });
+
     document.getElementById('inputImportJson').addEventListener('change', async e => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        state = { ...createDefaultState(), ...JSON.parse(await file.text()) };
-        delete state.reservas;
-        state.cards = normalizeCards(state.cards, state.transactions);
-        state.budgetsByYear = normalizeBudgetsByYear(state.budgetsByYear);
-        state.transactions = normalizeTransactions(state.transactions, state.cards);
-        saveState();
+        savePrePullBackup(state);
+        state = hydrateState(JSON.parse(await file.text()));
+        saveState({ forceCloud: true });
         populatePeriodSelects();
         populateCardSelects();
         populateCategorySelects();
@@ -2031,18 +2175,20 @@
       } catch {
         showToast('Arquivo JSON inválido.');
       }
+      e.target.value = '';
     });
 
     document.getElementById('btnResetAll').addEventListener('click', () => {
       if (!confirm('Restaurar todos os dados locais para os exemplos iniciais?')) return;
+      savePrePullBackup(state);
       state = createDefaultState();
-      saveState();
+      saveState({ syncCloud: false });
       populatePeriodSelects();
       populateCardSelects();
       populateCategorySelects();
       renderAll();
       document.getElementById('modalInstall').classList.add('hidden');
-      showToast('Dados locais restaurados.');
+      showToast('Dados locais restaurados (sem sobrescrever a nuvem automaticamente).');
     });
 
     document.getElementById('btnResetDemoFluxo').addEventListener('click', () => {
@@ -2071,8 +2217,6 @@
       pullCloudState(true);
       setInterval(() => pullCloudState(true), SYNC_CONFIG.pollMs);
     });
-    window.addEventListener('focus', () => pullCloudState(true));
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullCloudState(true); });
 
     try {
       populateInstallmentSelect();
@@ -2081,6 +2225,7 @@
       populateCategorySelects();
       syncAutoStatementPeriod();
       applyModeStyles(state.mode || 'realizado');
+      refreshPrePullBackupUI();
       renderAll();
       setActiveTab('resumo');
     } catch (err) {

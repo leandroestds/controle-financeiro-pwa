@@ -159,7 +159,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-[#1B365D]">Resumo de Despesas (Maior para Menor)</h2>
-            <p class="text-xs text-slate-500">Consolidado por categoria na base <span id="expenseRankModeLabel" class="font-semibold text-slate-700">Realizado</span></p>
+            <p class="text-xs text-slate-500">Clique em uma categoria para abrir Lançamentos filtrados • Base <span id="expenseRankModeLabel" class="font-semibold text-slate-700">Realizado</span></p>
           </div>
           <span id="expenseRankTotalBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-[#1B365D] tabular-nums">R$ 0,00</span>
         </div>
@@ -203,6 +203,10 @@
             <p class="text-xs text-slate-500">Conciliação automática por categoria no mês/ano de competência selecionado.</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button id="btnClearFiltersTab" type="button"
+              class="hidden px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold border border-slate-300 transition">
+              Limpar filtros
+            </button>
             <button id="btnAddLancamentoTab" type="button"
               class="px-4 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#2C5282] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
               + Novo Lançamento
@@ -1184,7 +1188,11 @@
             : 'bg-sky-600';
 
         return `
-          <div class="p-3 rounded-xl border border-slate-200/80 bg-slate-50/60 space-y-1.5">
+          <button type="button"
+            data-drill-type="${item.type}"
+            data-drill-category="${encodeURIComponent(item.category)}"
+            title="Ver lançamentos de ${item.category}"
+            class="drill-expense-btn w-full text-left p-3 rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-sky-50/70 hover:border-sky-300 focus:outline-none focus:ring-2 focus:ring-[#2C5282] transition cursor-pointer space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-xs">
               <div class="min-w-0 flex items-center gap-2">
                 <span class="w-5 h-5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600 flex items-center justify-center shrink-0">${idx + 1}</span>
@@ -1201,9 +1209,42 @@
             <div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
               <div class="h-full ${barColor} rounded-full" style="width:${Math.min(100, pct)}%"></div>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
+    }
+
+    function drillDownToLancamentos(type, category) {
+      const tipoEl = document.getElementById('filterTipo');
+      const catEl = document.getElementById('filterCategoria');
+      const buscaEl = document.getElementById('filterBusca');
+
+      tipoEl.value = type && [...tipoEl.options].some(o => o.value === type) ? type : 'ALL';
+      catEl.value = category && [...catEl.options].some(o => o.value === category) ? category : 'ALL';
+      buscaEl.value = '';
+
+      renderLancamentos();
+      setActiveTab('lancamentos');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Filtro: ${category || 'Todos'}`);
+    }
+
+    function clearLancamentosFilters() {
+      document.getElementById('filterTipo').value = 'ALL';
+      document.getElementById('filterCategoria').value = 'ALL';
+      document.getElementById('filterBusca').value = '';
+      renderLancamentos();
+      showToast('Filtros limpos.');
+    }
+
+    function syncClearFiltersButton() {
+      const btn = document.getElementById('btnClearFiltersTab');
+      if (!btn) return;
+      const tipo = document.getElementById('filterTipo').value;
+      const cat = document.getElementById('filterCategoria').value;
+      const busca = document.getElementById('filterBusca').value.trim();
+      const hasActive = tipo !== 'ALL' || cat !== 'ALL' || busca !== '';
+      btn.classList.toggle('hidden', !hasActive);
     }
 
     function renderResumo() {
@@ -1345,6 +1386,7 @@
     }
 
     function renderLancamentos() {
+      syncClearFiltersButton();
       const m = state.activeMonth;
       const y = state.activeYear;
       const tipo = document.getElementById('filterTipo').value;
@@ -1979,6 +2021,17 @@
         showToast('Cartão removido.');
       }
     });
+
+    document.getElementById('despesasResumoList').addEventListener('click', e => {
+      const btn = e.target.closest('.drill-expense-btn');
+      if (!btn) return;
+      drillDownToLancamentos(
+        btn.dataset.drillType || 'ALL',
+        decodeURIComponent(btn.dataset.drillCategory || '')
+      );
+    });
+
+    document.getElementById('btnClearFiltersTab').addEventListener('click', clearLancamentosFilters);
 
     document.getElementById('fluxoBody').addEventListener('change', e => {
       const inp = e.target.closest('.budget-input');
